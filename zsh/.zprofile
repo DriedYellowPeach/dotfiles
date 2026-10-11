@@ -1,7 +1,7 @@
 function setup_workspace() {
   # 1. Only proceed if we aren't already inside a tmux session
   if [[ -z "$TMUX" ]]; then
-    local sessions=("coding" "foraging" "hacking")
+    local sessions=("foraging" "hacking" "TV" "Musics")
 
     # 2. Silently create each session if it doesn't already exist
     for s in "${sessions[@]}"; do
@@ -18,7 +18,7 @@ function setup_workspace() {
     done
 
     if [[ "$has_client" == false ]]; then
-      exec tmux attach-session -t "coding"
+      exec tmux attach-session -t "${sessions[1]}"
     fi
   fi
 }
