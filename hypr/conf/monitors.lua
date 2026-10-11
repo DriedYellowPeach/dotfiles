@@ -29,7 +29,7 @@ if f then
 end
 
 local dp3 = {
-	output = "DP-3",
+	output = "desc:ASUSTek COMPUTER INC PG32UCDM T6LMQV013076",
 	mode = "3840x2160@240",
 	position = "0x0",
 	scale = 1.33,
@@ -63,7 +63,7 @@ hl.monitor(dp3)
 -- x = 2880 because DP-3 is 3840 / 1.33 = 2880 logical px wide.
 -- Panel supports 100Hz; the auto-detected default was only 60Hz.
 hl.monitor({
-	output = "DP-4",
+	output = "desc:Samsung Electric Company S34CG50 HNBL402213",
 	mode = "3440x1440@100",
 	position = "2880x-1045",
 	scale = 1,
@@ -77,7 +77,7 @@ hl.monitor({
 for i = 1, 5 do
 	hl.workspace_rule({
 		workspace = tostring(i),
-		monitor = "DP-3",
+		monitor = "desc:ASUSTek COMPUTER INC PG32UCDM T6LMQV013076",
 		default = (i == 1) or nil,
 	})
 end
@@ -86,7 +86,7 @@ end
 for i = 6, 10 do
 	hl.workspace_rule({
 		workspace = tostring(i),
-		monitor = "DP-4",
+		monitor = "desc:Samsung Electric Company S34CG50 HNBL402213",
 		default = (i == 6) or nil,
 	})
 end

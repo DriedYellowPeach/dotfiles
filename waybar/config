@@ -1,6 +1,6 @@
 {
     "layer": "top",
-    "output": "DP-3",
+    "output": "DP-1",
     "position": "top",
     "exclusive": true,
     "passthrough": false,
