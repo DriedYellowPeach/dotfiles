@@ -4,7 +4,7 @@
 # GPU RGB needs two attempts to initialize properly
 
 CONFIG="/home/neil/.config/OpenRGB"
-PROFILE="us"
+PROFILE="rwb"
 
 sleep 1
 openrgb --config "$CONFIG" --profile "$PROFILE"
