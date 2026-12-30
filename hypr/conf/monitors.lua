@@ -3,11 +3,11 @@
 --    +---------<2880>------------+  +-<1440>-+
 --    |                           |  |        |
 --    |      Asus PG32UCDM        |  |        |
---   1620      (DP-3)             |  |        |
+--   1620    (HDMI-A-1)           |  |        |
 --    |                           |  |        |
 --    +---------------------------+  |Samsung |
 --                                   |S34CG50 |
---                                  3440(DP-4)|
+--                                  3440(DP-2)|
 --                                   |vertical|
 --                                   |        |
 --                                   +--------+
@@ -30,7 +30,7 @@ end
 
 local dp3 = {
 	output = "desc:ASUSTek COMPUTER INC PG32UCDM T6LMQV013076",
-	mode = "3840x2160@240",
+	mode = "3840x2160@240", -- over HDMI 2.1 (HDMI-A-1); on DP, 4k@240 needed DSC
 	position = "0x0",
 	scale = 1.33,
 }
@@ -60,7 +60,7 @@ hl.monitor(dp3)
 -- Samsung S34CG50 ultrawide, physically mounted in portrait.
 -- transform = 3 -> rotated 90 deg counter-clockwise (original right edge is up).
 -- Panel is 3440x1440; rotated it occupies 1440x3440 logical pixels.
--- x = 2880 because DP-3 is 3840 / 1.33 = 2880 logical px wide.
+-- x = 2880 because the ASUS is 3840 / 1.33 = 2880 logical px wide.
 -- Panel supports 100Hz; the auto-detected default was only 60Hz.
 hl.monitor({
 	output = "desc:Samsung Electric Company S34CG50 HNBL402213",
@@ -73,7 +73,7 @@ hl.monitor({
 -- Dell secondary (disabled). Re-enable by uncommenting:
 -- hl.monitor({ output = "HDMI-A-2", mode = "1920x1080@144", position = "-1080x-200", scale = 1, transform = 1 })
 
--- Bind workspaces to DP-3
+-- Bind workspaces to the ASUS
 for i = 1, 5 do
 	hl.workspace_rule({
 		workspace = tostring(i),
@@ -82,7 +82,7 @@ for i = 1, 5 do
 	})
 end
 
--- Bind workspaces to the vertical DP-4
+-- Bind workspaces to the vertical Samsung
 for i = 6, 10 do
 	hl.workspace_rule({
 		workspace = tostring(i),
