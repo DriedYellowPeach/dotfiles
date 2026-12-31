@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Hardware</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Hardware</h1><p>Settings tied to this machine. On different hardware, read this for the idea and change the values.</p>
+<nav class="scroll"><p class="jump"><a href="#nvidia">NVIDIA and sleep</a> <a href="#brightness">Screen brightness</a> <a href="#fans">Fans and sensors</a> <a href="#rgb">RGB lights</a> <a href="#audio">Audio</a> <a href="#storage">Disks and backup</a></p></nav></header>
+<section class="band" id="nvidia"><h2>NVIDIA and sleep</h2>
+<p>Driver <code>nvidia-open-dkms</code>, with its modules loaded early in <code>/etc/mkinitcpio.conf</code>. The driver handles sleep by itself, so the <code>nvidia-suspend</code> and <code>nvidia-resume</code> services stay off.</p>
+<p>Waking is where most problems were. See <a href="fixes.html#sleep">Known problems</a>, and the first investigation in <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/docs/nvidia-suspend-resume.md">nvidia-suspend-resume.md</a>.</p>
+</section>
+<section class="band deep" id="brightness"><h2>Screen brightness</h2>
+<p>These are desktop monitors, so <code>ddcutil</code> sets brightness over the cable. It picks screens by model, because bus numbers change between restarts. <code>asus-brightness.sh</code> leaves the main screen alone while it is showing another computer.</p>
+</section>
+<section class="band" id="fans"><h2>Fans and sensors</h2>
+<p>CoolerControl runs the fan curves. It only sees the motherboard fans once the <code>nct6775</code> module is loaded. Details: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/docs/hardware.md">hardware.md</a>.</p>
+</section>
+<section class="band deep" id="rgb"><h2>RGB lights</h2>
+<p>One OpenRGB process finds the devices, applies the <code>rwb</code> profile, then stays on as the server. <a href="fixes.html#fix-rgb">Do not split that up</a>.</p>
+</section>
+<section class="band" id="audio"><h2>Audio</h2>
+<p>PipeWire. <code>pipewire/pipewire.conf.d/10-allowed-rates.conf</code> allows 44.1 to 192 kHz, so music is not resampled.</p>
+</section>
+<section class="band deep" id="storage"><h2>Disks and backup</h2>
+<p><code>backup/backup.sh</code> copies the folders in <code>backup/backup.conf</code> to a network drive. It never deletes files there.</p>
+<p>Speeds: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/docs/storage_benchmark.md">storage_benchmark.md</a>. Disc drive notes: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/docs/makemkv.md">makemkv.md</a>.</p>
+</section>
+</body></html>

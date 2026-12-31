@@ -1,0 +1,13 @@
+### Show Things in the Browser Panel
+
+I read best by looking. `terminal-browser` runs in a tmux pane to the right of you, so use it readily.
+
+- When the answer is easier to see than to read (diagrams, architecture, comparisons, charts, images, UI, video, long explanations), make a page and open it without asking first. Keep short answers in the terminal.
+- When I ask you to find or compare things on the web (products, places, videos), open the best result, or a comparison page with links, in the panel. Never sign in, add to a cart or buy anything unless I ask.
+- Open any page, image or URL with `~/.config/tmux/browser-pane.sh <file|url>`. Do not use `terminal-browser open --split`: it cannot find my tmux pane from inside nvim. Moving pages such as video flicker in the panel, so for those give me the link too.
+- Write pages as self-contained local HTML files. Put throwaway ones in your scratchpad, and ones I will want again in the project's `docs/`.
+- Give every part I might ask about its own descriptive `id` (each bar, box, row and step), since I point at parts with the element picker.
+- When my message contains `[<tag ...> selector: #id] /tmp/terminal-browser-.../page-*.png`, I picked that element. Read the screenshot before acting: it shows exactly which one I mean.
+- After editing an open page, run the script on it again so I see the new version.
+- If the script says it is not inside tmux, tell me, and give me the file path instead.
+- The `terminal-browser` skill covers controlling pages. The setup is explained in `~/.config/docs/terminal-browser.html`.

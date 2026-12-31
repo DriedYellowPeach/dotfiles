@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Set up one part</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Set up one part</h1><p>Each recipe works alone, so take only what you want. Every one starts from a copy of this repo in <code>~/dotfiles</code>, not from replacing <code>~/.config</code>.</p>
+<nav class="scroll"><p class="jump"><a href="#start">First, for any part</a> <a href="#neovim">Neovim</a> <a href="#browser">Browser panel and Claude</a> <a href="#terminal">kitty</a> <a href="#shell">tmux and zsh</a> <a href="#desktop">Hyprland desktop</a> <a href="#login">Login screen</a> <a href="#sensors">Fans and brightness</a></p></nav></header>
+<section class="band" id="start"><h2>First, for any part</h2>
+<pre id="start-cmd"><code>git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles</code></pre>
+<div class="scroll"><table id="rule"><thead><tr><th>Agents: follow these</th><th>Why</th></tr></thead><tbody>
+<tr id="rule-only"><td>Copy only the part that was asked for</td><td>The rest may not suit that machine</td></tr>
+<tr id="rule-keep"><td>If the target exists, show the difference and ask before replacing it</td><td>It may hold settings worth keeping</td></tr>
+<tr id="rule-merge"><td>For shared files such as <code>tmux.conf</code>, add the needed lines instead of copying the file</td><td>Small changes are easy to undo</td></tr>
+<tr id="rule-sudo"><td>Ask before using <code>sudo</code>. Package names are for Arch; find the match on other systems</td><td>This runs on a real machine</td></tr>
+<tr id="rule-fixes"><td>If something misbehaves, read <a href="fixes.html">Known problems</a></td><td>Most odd behaviour here has been solved once</td></tr>
+</tbody></table></div>
+</section>
+<section class="band deep" id="neovim"><h2>Neovim</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>neovim</code> <code>git</code> <code>gcc</code> <code>make</code> <code>unzip</code> <code>ripgrep</code> <code>fd</code> <code>fzf</code> <code>lazygit</code> <code>nodejs</code> <code>npm</code>, and a Nerd Font. Optional: Claude Code for the float, kitty for images, rustup for Rust.</dd></dl>
+<pre id="neovim-cmd"><code>[ -e ~/.config/nvim ] &amp;&amp; mv ~/.config/nvim ~/.config/nvim.old
+cp -r ~/dotfiles/nvim ~/.config/nvim
+nvim --headless "+Lazy! restore" +qa</code></pre>
+<p><code>restore</code> installs the exact plugin versions from <code>lazy-lock.json</code>. It can take a few minutes; if it is interrupted, run it again. Language servers install the first time you open nvim.</p>
+<dl class="recipe"><dt>Adjust</dt><dd>Remove files you do not need from <code>lua/plugins/lang/</code>, and extras from <code>lazyvim.json</code>. For images inside tmux, add <code>set -g allow-passthrough on</code> to its config.</dd><dt>Check</dt><dd>nvim opens on the dashboard without errors. <code>Ctrl+\</code> opens Claude, if it is installed. More: <a href="neovim.html">Neovim</a>.</dd></dl>
+</section>
+<section class="band" id="browser"><h2>Browser panel and Claude</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>tmux</code>, a terminal with kitty graphics (tested in kitty), and Claude Code. Linux or macOS for terminal-browser; the script is tested on Linux. Neovim is optional: Claude can also run in a plain tmux pane.</dd></dl>
+<pre id="browser-install"><code># read the installer before running it
+curl -fsSL https://terminal-browser.sh/install -o /tmp/tb.sh &amp;&amp; less /tmp/tb.sh
+bash /tmp/tb.sh
+terminal-browser config set telemetry.usage off
+terminal-browser config set telemetry.crashReports off</code></pre>
+<pre id="browser-files"><code>mkdir -p ~/.config/tmux ~/.claude
+cp ~/dotfiles/tmux/browser-pane.sh ~/.config/tmux/
+cp -r ~/dotfiles/docs ~/.config/docs       # the page the key opens
+cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></pre>
+<p>Add these lines to the tmux config, then reload it:</p>
+<pre id="browser-tmux"><code>set -g allow-passthrough on
+bind-key b run-shell -b "~/.config/tmux/browser-pane.sh --toggle '#{pane_id}'"</code></pre>
+<dl class="recipe"><dt>Adjust</dt><dd>The terminal must not use <code>Ctrl+G</code> itself, because that key starts picking. If <code>~/.config</code> is a git repo, ignore <code>terminal-browser*/</code>: it holds cookies.</dd><dt>Check</dt><dd><code>Ctrl+B</code> then <code>b</code> opens the panel. Press <code>Ctrl+G</code> in it, click something, and it appears in Claude&rsquo;s prompt. More: <a href="terminal-browser.html">Browser and Claude</a>.</dd></dl>
+</section>
+<section class="band deep" id="terminal"><h2>kitty</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>kitty</code>, and the ComicCode Nerd Font, which is paid.</dd></dl>
+<pre id="terminal-cmd"><code>mkdir -p ~/.config/kitty
+cp ~/dotfiles/kitty/kitty.conf ~/.config/kitty/</code></pre>
+<dl class="recipe"><dt>Adjust</dt><dd>Without that font, change <code>font_family</code>, and remove the <code>modify_font</code> lines made for it. The <code>__NV_DISABLE_EXPLICIT_SYNC</code> line only matters with NVIDIA.</dd><dt>Check</dt><dd><code>Ctrl+,</code> and <code>Ctrl+.</code> move by word. More: <a href="terminal.html">Terminal and shell</a>.</dd></dl>
+</section>
+<section class="band" id="shell"><h2>tmux and zsh</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>tmux</code> <code>zsh</code> <code>starship</code> <code>bat</code> <code>eza</code> <code>zoxide</code></dd></dl>
+<pre id="shell-cmd"><code>git clone https://github.com/ohmyzsh/ohmyzsh ~/.oh-my-zsh
+P=~/.oh-my-zsh/custom/plugins
+git clone https://github.com/zsh-users/zsh-autosuggestions $P/zsh-autosuggestions
+git clone https://github.com/zsh-users/zsh-syntax-highlighting $P/zsh-syntax-highlighting
+
+mkdir -p ~/.config
+cp -r ~/dotfiles/zsh ~/.config/zsh
+cp ~/dotfiles/starship.toml ~/dotfiles/tmux.conf ~/.config/
+ln -s .config/zsh/.zshrc ~/.zshrc
+ln -s .config/tmux.conf ~/.tmux.conf</code></pre>
+<p>To also start named tmux sessions at login, run <code>ln -s .config/zsh/.zprofile ~/.zprofile</code> and change the names in that file.</p>
+<dl class="recipe"><dt>Adjust</dt><dd>The <code>b</code> key in <code>tmux.conf</code> needs the browser panel recipe; remove it otherwise. <code>aliases.zsh</code> has Arch shortcuts.</dd><dt>Check</dt><dd>A new shell shows the starship prompt and grey suggestions.</dd></dl>
+</section>
+<section class="band deep" id="desktop"><h2>Hyprland desktop</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>hyprland</code> 0.55 or newer, <code>uwsm</code> <code>waybar</code> <code>rofi</code> <code>hyprlock</code> <code>hypridle</code> <code>hyprpolkitagent</code> <code>hyprshot</code> <code>wl-clipboard</code> <code>cliphist</code> <code>playerctl</code> <code>jq</code> <code>ddcutil</code> <code>imagemagick</code>, and <code>awww</code> from the AUR.</dd></dl>
+<pre id="desktop-cmd"><code>cp -r ~/dotfiles/hypr ~/dotfiles/waybar ~/dotfiles/rofi ~/.config/
+~/.config/hypr/scripts/preflight.sh      # cursor theme
+mkdir -p ~/Pictures/wallpapers           # add some pictures</code></pre>
+<p>To take only the bar or the menus, copy <code>waybar/</code> or <code>rofi/</code> alone. Their workspace and shortcut parts still expect Hyprland.</p>
+<dl class="recipe"><dt>Adjust</dt><dd>Change these before the first start: screens in <code>hypr/conf/monitors.lua</code> and <code>waybar/config</code> (names from <code>hyprctl monitors all</code>); <code>/home/neil</code> in <code>hypr/</code>; brightness commands in <code>hypridle.conf</code>. Without NVIDIA, remove its lines from <code>environments.lua</code>. Without OpenRGB, remove <code>conf.rgb</code> from <code>hyprland.lua</code> and <code>openrgb</code> from <code>hypridle.conf</code>.</dd><dt>Check</dt><dd>Choose the uwsm session at login. <code>Super+Space</code> opens the launcher. More: <a href="desktop.html">Desktop</a>.</dd></dl>
+</section>
+<section class="band" id="login"><h2>Login screen</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>sddm</code> <code>qt6-svg</code> <code>qt6-virtualkeyboard</code> <code>qt6-multimedia</code></dd></dl>
+<pre id="login-cmd"><code>sudo cp -r ~/dotfiles/sddm /usr/share/sddm/themes/neil_sddm_theme
+sudo mkdir -p /etc/sddm.conf.d
+sudo tee /etc/sddm.conf.d/theme.conf &lt;&lt;'EOF'
+[Theme]
+Current=neil_sddm_theme
+[General]
+InputMethod=qtvirtualkeyboard
+GreeterEnvironment=QML2_IMPORT_PATH=/usr/share/sddm/themes/neil_sddm_theme/components/,QT_IM_MODULE=qtvirtualkeyboard
+EOF
+sudo systemctl enable sddm</code></pre>
+<dl class="recipe"><dt>Adjust</dt><dd>Full paths in <code>sddm/configs/fav.conf</code> point to <code>/home/neil</code>.</dd><dt>Check</dt><dd>Try it first without logging out: <code>sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/neil_sddm_theme</code>.</dd></dl>
+</section>
+<section class="band deep" id="sensors"><h2>Fans and brightness</h2>
+<dl class="recipe"><dt>Needs</dt><dd><code>ddcutil</code> for brightness; <code>coolercontrol</code> (AUR) and <code>lm_sensors</code> for fans.</dd></dl>
+<pre id="sensors-cmd"><code># brightness over the monitor cable
+printf 'i2c-dev\n' | sudo tee /etc/modules-load.d/i2c.conf
+sudo usermod -aG i2c "$USER"
+
+# fans, only on boards with a Nuvoton chip
+echo nct6775 | sudo tee /etc/modules-load.d/nct6775.conf
+sudo systemctl enable --now coolercontrold</code></pre>
+<dl class="recipe"><dt>Adjust</dt><dd>Use <code>ddcutil detect</code> for your monitor names.</dd><dt>Check</dt><dd>After a restart, <code>ddcutil getvcp 10</code> prints a brightness and <code>sensors</code> lists fans. More: <a href="hardware.html">Hardware</a>.</dd></dl>
+</section>
+</body></html>

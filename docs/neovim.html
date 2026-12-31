@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Neovim</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Neovim</h1><p>LazyVim with TokyoNight. Everything added on top of LazyVim is under <code>nvim/lua</code>.</p>
+<nav class="scroll"><p class="jump"><a href="#layout">Where things are</a> <a href="#languages">Languages</a> <a href="#claude">Claude in a float</a> <a href="#images">Images and formulas</a> <a href="#nkeys">Added shortcuts</a></p></nav></header>
+<section class="band" id="layout"><h2>Where things are</h2>
+<div class="scroll"><table id="nfile"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+<tr id="nfile-config"><td><code>lua/config/</code></td><td>Options, shortcuts, and small fixes</td></tr>
+<tr id="nfile-plugins"><td><code>lua/plugins/</code></td><td>One file per plugin</td></tr>
+<tr id="nfile-lang"><td><code>lua/plugins/lang/</code></td><td>One file per language</td></tr>
+<tr id="nfile-extras"><td><code>lazyvim.json</code></td><td>Which LazyVim extras are on</td></tr>
+<tr id="nfile-lock"><td><code>lazy-lock.json</code></td><td>Exact plugin versions</td></tr>
+</tbody></table></div>
+<p>LazyVim replaces function settings such as <code>config</code> and <code>init</code> instead of merging them. Change <code>opts</code> where you can.</p>
+</section>
+<section class="band deep" id="languages"><h2>Languages</h2>
+<p>Own settings: HTML, Lua, Markdown, Python, Rust, SQL, Typst, WGSL and Hyprland config.</p>
+<p>From LazyVim: C and C++, CMake, Docker, Java, JSON, TOML and TypeScript.</p>
+<p>Typst projects need a <code>typst.toml</code> in their root folder, so the language server finds it.</p>
+</section>
+<section class="band" id="claude"><h2>Claude in a float</h2>
+<p><code>plugins/claudecode.lua</code> starts it and <code>utils/float_term.lua</code> draws the window. <code>Ctrl+\</code> shows or hides it, <code>Esc</code> twice leaves typing mode, and <code>&lt;leader&gt;ak</code> ends it.</p>
+<p>The window removes tmux variables from Claude, to stop stray characters at start. Because of that, scripts Claude runs must find their tmux pane by process id, as <code>tmux/browser-pane.sh</code> does.</p>
+</section>
+<section class="band deep" id="images"><h2>Images and formulas</h2>
+<p><code>plugins/image.lua</code> draws them with snacks.nvim and kitty graphics. It needs kitty, and <code>allow-passthrough</code> in tmux.</p>
+</section>
+<section class="band" id="nkeys"><h2>Added shortcuts</h2>
+<div class="scroll"><table id="nkey"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+<tr id="nkey-term"><td><code>Ctrl+T</code></td><td>Terminal in this folder</td></tr>
+<tr id="nkey-git"><td><code>&lt;leader&gt;gg</code> <code>&lt;leader&gt;gG</code></td><td>lazygit</td></tr>
+<tr id="nkey-run"><td><code>&lt;leader&gt;ce</code></td><td>Run the current Python file</td></tr>
+</tbody></table></div>
+<p>More answers: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/docs/nvim.md">nvim.md</a>.</p>
+</section>
+</body></html>

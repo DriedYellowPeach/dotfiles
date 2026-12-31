@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Terminal and shell</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Terminal and shell</h1><p>kitty runs tmux, tmux runs zsh. Work lives in named tmux sessions that survive closing the window.</p>
+<nav class="scroll"><p class="jump"><a href="#kitty">kitty</a> <a href="#tmux">tmux</a> <a href="#zsh">zsh</a> <a href="#sessions">Sessions</a></p></nav></header>
+<section class="band" id="kitty"><h2>kitty</h2>
+<p><code>kitty/kitty.conf</code>: ComicCode font, TokyoNight colours, 10,000 lines of history. Hyprland starts it with NVIDIA explicit sync off, to <a href="fixes.html#fix-kitty-hang">avoid hangs after sleep</a>.</p>
+<div class="scroll"><table id="kkey"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+<tr id="kkey-word"><td><code>Ctrl+,</code> <code>Ctrl+.</code></td><td>Back or forward a word</td></tr>
+<tr id="kkey-accept"><td><code>Ctrl+;</code></td><td>Right arrow; accepts grey suggestions in zsh and Claude</td></tr>
+<tr id="kkey-del"><td><code>Ctrl+Backspace</code></td><td>Delete the previous word</td></tr>
+<tr id="kkey-new"><td><code>Ctrl+Shift+N</code></td><td>New window in the same folder</td></tr>
+<tr id="kkey-reload"><td><code>Ctrl+Shift+F5</code></td><td>Reload the config</td></tr>
+</tbody></table></div>
+</section>
+<section class="band deep" id="tmux"><h2>tmux</h2>
+<p><code>tmux.conf</code>. The prefix is <code>Ctrl+B</code>: press it, let go, then press the next key.</p>
+<div class="scroll"><table id="tkey"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+<tr id="tkey-move"><td><code>Ctrl+B</code>, then <code>h/j/k/l</code></td><td>Move between panes</td></tr>
+<tr id="tkey-browser"><td><code>Ctrl+B</code>, then <code>b</code></td><td>Open, hide or show the <a href="terminal-browser.html">browser panel</a></td></tr>
+<tr id="tkey-zoom"><td><code>Ctrl+B</code>, then <code>z</code></td><td>Zoom one pane</td></tr>
+<tr id="tkey-copy"><td><code>v</code> and <code>y</code> in copy mode</td><td>Select and copy, as in vim</td></tr>
+</tbody></table></div>
+<p><code>allow-passthrough on</code> lets pictures reach kitty. Without it, images in nvim and the browser panel do not show.</p>
+</section>
+<section class="band" id="zsh"><h2>zsh</h2>
+<p><code>zsh/.zshrc</code> loads oh-my-zsh, starship and zoxide, then:</p>
+<div class="scroll"><table id="zfile"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+<tr id="zfile-profile"><td><code>.zprofile</code></td><td>Creates the tmux sessions and attaches at login</td></tr>
+<tr id="zfile-env"><td><code>env.zsh</code></td><td>PATH, and bat as the pager</td></tr>
+<tr id="zfile-alias"><td><code>aliases.zsh</code></td><td>Short names, including pacman ones</td></tr>
+<tr id="zfile-func"><td><code>func.zsh</code></td><td>Functions</td></tr>
+<tr id="zfile-secrets"><td><code>secrets.zsh</code></td><td>Empty here. Keep private values out of this public repo</td></tr>
+</tbody></table></div>
+<p>For scripts and agents: <code>ls</code> is eza, <code>cat</code> and <code>less</code> are bat, and <code>cd</code> is zoxide. Use <code>\cat</code> for the plain command.</p>
+</section>
+<section class="band deep" id="sessions"><h2>Sessions</h2>
+<p><code>foraging</code>, <code>hacking</code>, <code>TV</code> and <code>Musics</code> are created at login. The first terminal attaches; later ones open a plain shell.</p>
+</section>
+</body></html>

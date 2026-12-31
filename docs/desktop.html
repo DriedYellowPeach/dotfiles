@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Desktop</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Desktop</h1><p>Hyprland on Wayland, started by SDDM through uwsm. It is configured in Lua, one file per topic.</p>
+<nav class="scroll"><p class="jump"><a href="#hyprland">Hyprland</a> <a href="#keys">Shortcuts</a> <a href="#monitors">Monitors and HDR</a> <a href="#bar">Waybar</a> <a href="#menus">Rofi menus</a> <a href="#idle">Lock, idle and sleep</a> <a href="#login">Login screen</a></p></nav></header>
+<section class="band" id="hyprland"><h2>Hyprland</h2>
+<p><code>hypr/hyprland.lua</code> loads the files in <code>hypr/conf/</code> in order. An error in one does not stop the rest.</p>
+<div class="scroll"><table id="hypr"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+<tr id="hypr-vars"><td><code>variables.lua</code></td><td>Default apps and shared paths</td></tr>
+<tr id="hypr-env"><td><code>environments.lua</code></td><td>NVIDIA and Qt settings, wallpaper paths</td></tr>
+<tr id="hypr-mon"><td><code>monitors.lua</code></td><td>Screens, HDR and workspaces</td></tr>
+<tr id="hypr-look"><td><code>look_n_feel.lua</code></td><td>Gaps, borders, blur, animations</td></tr>
+<tr id="hypr-win"><td><code>window.lua</code></td><td>Rules for single apps</td></tr>
+<tr id="hypr-input"><td><code>input.lua</code></td><td>Keyboard and mouse</td></tr>
+<tr id="hypr-auto"><td><code>autostart.lua</code></td><td>Waybar, password prompts, idle handling</td></tr>
+<tr id="hypr-keys"><td><code>keymaps.lua</code></td><td>Main shortcuts; menus and others keep theirs in their own file</td></tr>
+</tbody></table></div>
+<p>Hyprland 0.55 and newer reads arguments to <code>hyprctl dispatch</code> as Lua, so <a href="fixes.html#fix-dispatch">old commands silently fail</a>. Install notes: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/docs/hyprland.md">hyprland.md</a>; where the two differ, this page is newer.</p>
+</section>
+<section class="band deep" id="keys"><h2>Shortcuts</h2>
+<div class="scroll"><table id="dkey"><thead><tr><th>Key</th><th>What it does</th></tr></thead><tbody>
+<tr id="dkey-apps"><td><code>Super+T</code> <code>Super+E</code> <code>Super+M</code></td><td>Terminal, files, music</td></tr>
+<tr id="dkey-menus"><td><code>Super+Space</code> <code>Super+Tab</code> <code>Super+Escape</code></td><td>Launcher, windows, power</td></tr>
+<tr id="dkey-clip"><td><code>Super+R</code> <code>Super+W</code></td><td>Clipboard history, wallpaper</td></tr>
+<tr id="dkey-focus"><td><code>Super+H/J/K/L</code></td><td>Move between windows</td></tr>
+<tr id="dkey-ws"><td><code>Super+1</code>&ndash;<code>0</code>, with <code>Shift</code></td><td>Go to a workspace, or send the window there</td></tr>
+<tr id="dkey-win"><td><code>Super+Q</code> <code>Super+F</code> <code>Super+V</code></td><td>Close, maximise, float</td></tr>
+<tr id="dkey-scratch"><td><code>Super+S</code></td><td>Hidden scratch workspace</td></tr>
+<tr id="dkey-shot"><td><code>Print</code>, <code>Super+Print</code></td><td>Copy the screen, or an area</td></tr>
+<tr id="dkey-lock"><td><code>Super+Ctrl+L</code></td><td>Lock</td></tr>
+<tr id="dkey-bar"><td><code>Super+B</code></td><td>Hide or show the bar</td></tr>
+</tbody></table></div>
+</section>
+<section class="band" id="monitors"><h2>Monitors and HDR</h2>
+<p>Workspaces 1&ndash;5 are on the main screen and 6&ndash;10 on the vertical one. Screens are matched by description because port names change.</p>
+<p><code>hdr_toggle</code> switches HDR and remembers the choice across restarts. It writes <code>~/.local/state/hypr/hdr</code>, which <code>monitors.lua</code> reads. Both modes list every colour setting, because Hyprland keeps the old value of any you leave out.</p>
+</section>
+<section class="band deep" id="bar"><h2>Waybar</h2>
+<p><code>waybar/config</code> holds the modules and <code>waybar/style.css</code> the look. CPU and graphics readings come from <code>waybar/scripts/</code>. Apply style changes with <code>pkill -SIGUSR2 waybar</code>. Needed tools: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/waybar/REQUIRED_TOOLS.md">REQUIRED_TOOLS.md</a>.</p>
+</section>
+<section class="band" id="menus"><h2>Rofi menus</h2>
+<p>Each menu has a layout in <code>rofi/</code>, a theme in <code>rofi/themes/</code> and a start script in <code>rofi/interface/</code>: apps, windows, clipboard, wallpaper and power.</p>
+</section>
+<section class="band deep" id="idle"><h2>Lock, idle and sleep</h2>
+<div class="scroll"><table id="idle-step"><thead><tr><th>After</th><th>What happens</th></tr></thead><tbody>
+<tr id="idle-step-dim"><td>15 minutes</td><td>Both screens dim to 0</td></tr>
+<tr id="idle-step-lock"><td>25 minutes</td><td>Lock</td></tr>
+<tr id="idle-step-sleep"><td>30 minutes</td><td>Suspend</td></tr>
+</tbody></table></div>
+<p>All three are skipped while Strawberry is playing. On wake, <code>hypr/hypridle.conf</code> restores the screens, brightness, kitty colours and refresh rate. <a href="fixes.html#fix-hypridle">Restart hypridle</a> after editing it.</p>
+</section>
+<section class="band" id="login"><h2>Login screen</h2>
+<p>The SDDM theme is the <code>sddm/</code> folder, linked into <code>/usr/share/sddm/themes</code>, so edits apply directly. It is based on SilentSDDM.</p>
+</section>
+</body></html>

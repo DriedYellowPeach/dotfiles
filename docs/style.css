@@ -17,3 +17,7 @@ ol.steps li{counter-increment:s;border-top:4px solid var(--gold);padding-top:12p
 .list a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .list a:hover b{text-decoration:underline}.list b{color:var(--blue)}
 @media(max-width:600px){.list a{grid-template-columns:minmax(0,1fr);gap:2px}table{font-size:15px}}
+.entry{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 32px;padding:22px 0;border-bottom:1px solid var(--line)}.entry h2{margin:0 0 4px}.entry p{margin:0;color:var(--dim)}
+.entry ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;align-content:start}.entry li a,.jump a{display:inline-block;padding:6px 0}.jump{max-width:none;margin:0;white-space:nowrap}.jump a{margin-right:20px}
+.fix{padding:18px 0;border-bottom:1px solid var(--line)}.fix h3{font-size:20px;color:var(--gold)}dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 14px;margin:0;max-width:85ch}dt{color:var(--dim)}dd{margin:0}
+@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}}
