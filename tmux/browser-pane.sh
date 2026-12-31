@@ -20,6 +20,12 @@ else
 fi
 [[ -e "$page" ]] && page="$(realpath "$page")"
 
+# No browser on this machine, as in a container reached over SSH: use the one at
+# the other end of the tunnel. See browser-remote.py.
+if [[ ! -x "$HOME/.local/bin/terminal-browser" ]]; then
+  exec python3 "$(dirname "$(realpath "$0")")/browser-remote.py" open "$page"
+fi
+
 # $TMUX is stripped from Claude (see nvim float_term.lua), so find the pane we
 # descend from by process id.
 panes="$(tmux list-panes -a -F '#{pane_pid} #{pane_id}' 2>/dev/null || true)"
