@@ -44,28 +44,64 @@ bind-key b run-shell -b "~/.config/tmux/browser-pane.sh --toggle '#{pane_id}'"</
 <g id="remote-container"><rect x="556" y="4" width="340" height="242" rx="10" fill="#1a1b26" stroke="#9ece6a" stroke-width="2.5"/><text x="576" y="36" fill="#9ece6a" font-size="17">Container</text><rect x="576" y="56" width="300" height="76" rx="8" fill="#24283b" stroke="#e0af68" stroke-width="2"/><text x="596" y="100" fill="#e0af68" font-size="17">Claude</text><rect x="576" y="150" width="300" height="76" rx="8" fill="#24283b" stroke="#a9b1d6" stroke-width="2"/><text x="596" y="194" fill="#d5dcfa" font-size="17">Pages it wrote</text></g>
 <g id="remote-control"><path d="M572 94H330" stroke="#e0af68" stroke-width="4" marker-end="url(#remote-arrow)"/><text x="450" y="80" text-anchor="middle" fill="#d5dcfa" font-size="15">controls, port 9222</text></g>
 <g id="remote-files"><path d="M572 188H330" stroke="#e0af68" stroke-width="4" marker-end="url(#remote-arrow)"/><text x="450" y="174" text-anchor="middle" fill="#d5dcfa" font-size="15">files, port 8765</text></g></svg></figure>
-<h3 style="margin-top:24px">In the container</h3>
-<dl class="recipe"><dt>Needs</dt><dd><code>python3</code> 3.8 or newer, <code>bash</code>, Claude Code, and an SSH server you can log in to directly. <code>docker exec</code> has no tunnel.</dd></dl>
-<pre id="remote-container-cmd"><code>mkdir -p ~/.config/tmux ~/.claude
+<div class="scroll"><table id="remote-ends"><thead><tr><th></th><th>Container</th><th>Your computer (Mac)</th></tr></thead><tbody>
+<tr id="ends-claude"><td>Claude Code</td><td>Installed and logged in</td><td>Not needed</td></tr>
+<tr id="ends-rules"><td>Claude&rsquo;s rules</td><td><code>~/.claude/CLAUDE.md</code></td><td>Not needed</td></tr>
+<tr id="ends-browser"><td>terminal-browser</td><td>Do not install</td><td>Installed</td></tr>
+<tr id="ends-scripts"><td>Scripts</td><td><code>browser-pane.sh</code> <code>browser-remote.py</code></td><td><code>browser-ssh.sh</code></td></tr>
+<tr id="ends-splits"><td>Splits</td><td>tmux and nvim, as usual</td><td>kitty, one split for the browser</td></tr>
+</tbody></table></div>
+<h3 id="remote-end-container" style="margin-top:24px">End 1: the container</h3>
+<dl class="recipe"><dt>Needs</dt><dd><code>python3</code> 3.8 or newer, <code>bash</code>, <code>git</code>, <code>curl</code>, and an SSH server you can log in to directly: <code>docker exec</code> has no tunnel. Optional: <code>tmux</code>, <code>ffmpeg</code> for still frames from recordings, and the <a href="#neovim">Neovim</a> part for the Claude float.</dd></dl>
+<pre id="remote-container-cmd"><code># this repo, and the two scripts
+git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles
+mkdir -p ~/.config/tmux ~/.claude
 cp ~/dotfiles/tmux/browser-pane.sh ~/dotfiles/tmux/browser-remote.py ~/.config/tmux/
-cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></pre>
-<p>Do not install terminal-browser there: its absence is how the script knows to use the tunnel.</p>
-<h3>On your computer</h3>
-<dl class="recipe"><dt>Needs</dt><dd>terminal-browser, in a terminal with kitty graphics such as kitty or Ghostty. Do not run tmux on this side, or pages flicker.</dd></dl>
-<pre id="remote-local-install"><code>mkdir -p ~/.config/tmux
-cp ~/dotfiles/tmux/browser-ssh.sh ~/.config/tmux/</code></pre>
-<pre id="remote-local-cmd"><code># right split: the browser
-terminal-browser open about:blank
+[ -e ~/.config/docs ] || cp -r ~/dotfiles/docs ~/.config/docs
 
-# left split: connect, then start tmux and Claude in the container
-~/.config/tmux/browser-ssh.sh you@container</code></pre>
-<dl class="recipe"><dt>Check</dt><dd>In the container, <code>~/.config/tmux/browser-pane.sh https://example.com</code> changes the page on your screen.</dd>
+# Claude Code, if it is missing
+curl -fsSL https://claude.ai/install.sh | bash
+
+# Claude's rules: run this once, or they are added twice
+cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></pre>
+<dl class="recipe"><dt>Log in</dt><dd>Run <code>claude</code> once. It shows a link: open it on your computer, then paste the code back.</dd>
+<dt>The rules</dt><dd>They tell Claude to show things in the browser without being asked, to look at the screenshot of what you picked, and how to read a recording. They load when a session starts, so restart Claude after adding them.</dd>
+<dt>Permission</dt><dd>The first time Claude runs <code>browser-pane.sh</code> or <code>browser-remote.py</code> it may ask. Choose the answer that stops it asking again.</dd>
+<dt>Leave out</dt><dd>Do not install terminal-browser here: its absence is how <code>browser-pane.sh</code> knows to use the tunnel.</dd></dl>
+<h3 id="remote-end-mac" style="margin-top:24px">End 2: your computer</h3>
+<dl class="recipe"><dt>Needs</dt><dd>kitty, and terminal-browser with telemetry off, installed as in <a href="#browser-install">Browser panel and Claude</a>. No tmux on this side, or pages flicker.</dd></dl>
+<pre id="remote-local-install"><code>git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles
+mkdir -p ~/.config/tmux
+cp ~/dotfiles/tmux/browser-ssh.sh ~/.config/tmux/</code></pre>
+<p>Add these lines to <code>~/.config/kitty/kitty.conf</code> on this computer only, then quit and reopen kitty:</p>
+<pre id="remote-kitty"><code># side-by-side splits, plus "stack", which shows one split full size
+enabled_layouts splits,stack
+
+# open the browser on the right
+map ctrl+shift+o launch --location=vsplit zsh -lic "~/.local/bin/terminal-browser open about:blank"
+
+# hide or show the browser
+map ctrl+shift+b toggle_layout stack
+
+# let Ctrl+G send picks to the other split
+allow_remote_control socket-only
+listen_on unix:/tmp/kitty</code></pre>
+<h3 id="remote-use">Each time</h3>
+<div class="scroll"><table id="remote-steps"><tbody>
+<tr id="step-open"><td>1</td><td>In kitty, press <kbd>Ctrl+Shift+O</kbd> to open the browser on the right</td></tr>
+<tr id="step-back"><td>2</td><td>Press <kbd>Ctrl+Shift+]</kbd> to go back to the left split</td></tr>
+<tr id="step-connect"><td>3</td><td>Run <code>~/.config/tmux/browser-ssh.sh you@container</code></td></tr>
+<tr id="step-claude"><td>4</td><td>Start tmux, nvim and Claude there, as usual</td></tr>
+<tr id="step-check"><td>5</td><td>Ask Claude to &ldquo;show example.com in the browser&rdquo;. The page on the right changes</td></tr>
+</tbody></table></div>
+<dl class="recipe" style="margin-top:20px"><dt>Hide it</dt><dd><kbd>Ctrl+Shift+B</kbd> from the left split hides the browser, and again brings it back.</dd>
 <dt>What it does</dt><dd>Opens the control port, connects with both tunnels, and copies new element screenshots and finished recordings to the same path in the container. Everything stops when you disconnect.</dd>
-<dt>Picking</dt><dd><code>Ctrl+G</code>, as usual. In kitty, picking also needs <code>allow_remote_control socket-only</code> and <code>listen_on unix:/tmp/kitty</code>, then a restart.</dd>
+<dt>Picking</dt><dd><kbd>Ctrl+G</kbd> in the browser, then click an item. Its name is typed into the left split, so have Claude&rsquo;s prompt open there.</dd>
 <dt>Recording</dt><dd><kbd>Ctrl+Shift+R</kbd> starts, and again stops. In the review, <kbd>Enter</kbd> marks a moment as a picture, and <kbd>Ctrl+Enter</kbd> finishes and puts the path on your clipboard: paste it to Claude. Pressing <kbd>Ctrl+Shift+R</kbd> in the review throws the recording away. Claude reads pictures, not video, so mark the moments that matter.</dd>
 <dt>Limits</dt><dd>Each page replaces the current tab, because the control port cannot open new ones. Connect once at a time. Captures made while disconnected are not copied.</dd>
 <dt>Safety</dt><dd>While connected, anything in the container and any program on your computer can control every terminal-browser window. Do not sign in to important sites there. Whatever is visible in a pick or a finished recording ends up in the container.</dd>
-<dt>Tested</dt><dd>Control, files, following the visible tab, screenshots, and real recordings, over real SSH into an isolated network on Linux. Not yet tested: a Mac, a real container, and <code>Ctrl+G</code> over SSH.</dd></dl>
+<dt>WebGPU</dt><dd>Works in terminal-browser and uses the graphics card of the computer with the browser. The page must be <code>https</code> or <code>localhost</code>; pages Claude opens are.</dd>
+<dt>Tested</dt><dd>The kitty split, control, files, a real <kbd>Ctrl+G</kbd> pick and recordings, over real SSH into an isolated network on Linux. Not yet tested: a Mac, a real container, and installing Claude Code there.</dd></dl>
 </section>
 <section class="band" id="terminal"><h2>kitty</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>kitty</code>, and the ComicCode Nerd Font, which is paid.</dd></dl>
