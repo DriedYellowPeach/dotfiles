@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Show a page in terminal-browser, in a tmux pane on the right.
+#
+#   browser-pane.sh [file|url]      from a shell, nvim or Claude
+#   browser-pane.sh --toggle PANE   tmux binding: open, hide or show the panel
+#
+# Hiding zooms the pane beside it, so the browser keeps running.
+# See docs/terminal-browser.html.
+set -euo pipefail
+
+index="$HOME/.config/docs/index.html"
+toggle=""
+pane=""
+if [[ "${1:-}" == --toggle ]]; then
+  toggle=1
+  pane="$2"
+  page="$index"
+else
+  page="${1:-$index}"
+fi
+[[ -e "$page" ]] && page="$(realpath "$page")"
+
+# $TMUX is stripped from Claude (see nvim float_term.lua), so find the pane we
+# descend from by process id.
+panes="$(tmux list-panes -a -F '#{pane_pid} #{pane_id}' 2>/dev/null || true)"
+pid=$$
+while [[ "$pid" -gt 1 && -z "$pane" ]]; do
+  pane="$(awk -v p="$pid" '$1 == p { print $2; exit }' <<<"$panes")"
+  pid="$(ps -o ppid= -p "$pid" | tr -d ' ')"
+done
+[[ -n "$pane" ]] || { echo "browser-pane: not inside tmux" >&2; exit 1; }
+
+panel="$(tmux list-panes -t "$pane" -F '#{@browser_panel} #{pane_id}' | awk '$1 == 1 { print $2; exit }')"
+zoomed="$(tmux display -p -t "$pane" '#{window_zoomed_flag}')"
+
+if [[ -n "$panel" && -n "$toggle" ]]; then
+  if [[ "$zoomed" == 1 ]]; then
+    tmux resize-pane -Z -t "$pane"
+  else
+    [[ "$pane" != "$panel" ]] || pane="$(tmux list-panes -t "$pane" -F '#{pane_id}' | grep -vxF "$panel" | head -1)"
+    [[ -z "$pane" ]] || tmux resize-pane -Z -t "$pane"
+  fi
+  exit 0
+fi
+
+if [[ -z "$panel" ]]; then
+  # The graphics check fails inside tmux although graphics work (terminal-browser #490).
+  panel="$(tmux split-window -h -d -P -F '#{pane_id}' -t "$pane" \
+    -e PIXEL_SKIP_GRAPHICS_CHECK=1 -e DO_NOT_TRACK=1 \
+    "$HOME/.local/bin/terminal-browser" open "$page")"
+  tmux set-option -p -t "$panel" @browser_panel 1
+else
+  [[ "$zoomed" == 0 ]] || tmux resize-pane -Z -t "$pane"
+  browser() {
+    TMUX="$(tmux display -p -t "$pane" '#{socket_path},#{pid},0')" TMUX_PANE="$pane" \
+      DO_NOT_TRACK=1 "$HOME/.local/bin/terminal-browser" "$@" </dev/null
+  }
+  # Reload a local page that is already showing; otherwise add a tab.
+  if [[ -e "$page" ]] && browser ls 2>/dev/null | grep -A1 '^  \* ' | grep -qxF "      file://$page"; then
+    browser action -- reload >/dev/null
+    browser action done >/dev/null
+  else
+    browser new-tab "$page" >/dev/null
+  fi
+fi
+echo "opened $page"
