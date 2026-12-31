@@ -7,10 +7,9 @@
     browser-remote.py tabs                       list open tabs
 
 Runs where Claude runs (a container or server). Needs only Python 3.8+.
-The tunnel is made from the computer with the screen:
+The tunnel is made from the computer with the screen, with the browser open:
 
-    terminal-browser cdp --port 9222
-    ssh -R 9222:127.0.0.1:9222 -L 8765:127.0.0.1:8765 you@container
+    browser-ssh.sh you@container
 
 9222 carries control to the browser. 8765 carries local files to it: only the
 folders of pages that were opened are served, each under a random name.
@@ -24,11 +23,9 @@ PORT = int(os.environ.get("BROWSER_REMOTE_PORT", "9222"))
 FILES = int(os.environ.get("BROWSER_REMOTE_FILES", "8765"))
 STATE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "browser-remote")
 FOLDERS = os.path.join(STATE, "folders.json")
-CURRENT = os.path.join(STATE, "tab")
-NO_TUNNEL = f"""browser-remote: no browser on localhost:{PORT}. On the computer with the screen, run:
-  terminal-browser open about:blank      # in one pane
-  terminal-browser cdp --port {PORT}       # in another, leave it running
-  ssh -R {PORT}:127.0.0.1:{PORT} -L {FILES}:127.0.0.1:{FILES} <this machine>"""
+NO_TUNNEL = f"""browser-remote: no browser on localhost:{PORT}. On the computer with the screen,
+open terminal-browser in one split, and connect to this machine from another with:
+  ~/.config/tmux/browser-ssh.sh <this machine>"""
 
 
 class Socket:
@@ -122,15 +119,11 @@ def attach(tab):
 
 
 def current():
+    """The tab on screen: the browser lists the active one first."""
     found = tabs()
     if not found:
         sys.exit("browser-remote: the browser has no open tab")
-    try:
-        with open(CURRENT) as f:
-            wanted = f.read()
-    except OSError:
-        wanted = ""
-    return next((t for t in found if t["id"] == wanted), found[0])
+    return found[0]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -217,13 +210,10 @@ def open_page(target):
         pass
     time.sleep(0.2)
     wait_loaded(page)
-    os.makedirs(STATE, mode=0o700, exist_ok=True)
-    with open(CURRENT, "w") as f:
-        f.write(tab["id"])
     shown = page.run("location.href")
     if shown.startswith("chrome-error:"):
         sys.exit(f"browser-remote: the browser could not load {url}"
-                 + (f"\nIs the file tunnel missing? Add -L {FILES}:127.0.0.1:{FILES} to the ssh command." if local else ""))
+                 + (f"\nIs the file tunnel missing? Connect with browser-ssh.sh." if local else ""))
     print(f"opened {target}")
 
 

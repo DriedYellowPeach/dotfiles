@@ -52,20 +52,20 @@ cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></p
 <p>Do not install terminal-browser there: its absence is how the script knows to use the tunnel.</p>
 <h3>On your computer</h3>
 <dl class="recipe"><dt>Needs</dt><dd>terminal-browser, in a terminal with kitty graphics such as kitty or Ghostty. Do not run tmux on this side, or pages flicker.</dd></dl>
+<pre id="remote-local-install"><code>mkdir -p ~/.config/tmux
+cp ~/dotfiles/tmux/browser-ssh.sh ~/.config/tmux/</code></pre>
 <pre id="remote-local-cmd"><code># right split: the browser
 terminal-browser open about:blank
 
-# any other tab: open the control port, and leave it running
-terminal-browser cdp --port 9222
-
 # left split: connect, then start tmux and Claude in the container
-ssh -o ExitOnForwardFailure=yes \
-    -R 9222:127.0.0.1:9222 -L 8765:127.0.0.1:8765 you@container</code></pre>
+~/.config/tmux/browser-ssh.sh you@container</code></pre>
 <dl class="recipe"><dt>Check</dt><dd>In the container, <code>~/.config/tmux/browser-pane.sh https://example.com</code> changes the page on your screen.</dd>
-<dt>Picking</dt><dd><code>Ctrl+G</code> sends the item&rsquo;s name through the SSH pane. The screenshot stays on your computer, so Claude takes its own with <code>browser-remote.py shot '#id'</code>. In kitty, picking also needs <code>allow_remote_control socket-only</code> and <code>listen_on unix:/tmp/kitty</code>, then a restart.</dd>
-<dt>Limits</dt><dd>Each page replaces the current tab, because the control port cannot open new ones. Use one SSH session with the tunnel at a time.</dd>
-<dt>Safety</dt><dd>While the port is open, anything in the container and any program on your computer can control this browser. Do not sign in to important sites in it. Press <kbd>Ctrl+C</kbd> on the <code>cdp</code> command when done.</dd>
-<dt>Tested</dt><dd>Control, files, reload and screenshots, over real SSH into an isolated network on Linux. Not yet tested: a Mac, a real container, and picking over SSH.</dd></dl>
+<dt>What it does</dt><dd>Opens the control port, connects with both tunnels, and copies new element screenshots and finished recordings to the same path in the container. Everything stops when you disconnect.</dd>
+<dt>Picking</dt><dd><code>Ctrl+G</code>, as usual. In kitty, picking also needs <code>allow_remote_control socket-only</code> and <code>listen_on unix:/tmp/kitty</code>, then a restart.</dd>
+<dt>Recording</dt><dd><kbd>Ctrl+Shift+R</kbd> starts, and again stops. In the review, <kbd>Enter</kbd> marks a moment as a picture, and <kbd>Ctrl+Enter</kbd> finishes and puts the path on your clipboard: paste it to Claude. Pressing <kbd>Ctrl+Shift+R</kbd> in the review throws the recording away. Claude reads pictures, not video, so mark the moments that matter.</dd>
+<dt>Limits</dt><dd>Each page replaces the current tab, because the control port cannot open new ones. Connect once at a time. Captures made while disconnected are not copied.</dd>
+<dt>Safety</dt><dd>While connected, anything in the container and any program on your computer can control every terminal-browser window. Do not sign in to important sites there. Whatever is visible in a pick or a finished recording ends up in the container.</dd>
+<dt>Tested</dt><dd>Control, files, following the visible tab, screenshots, and real recordings, over real SSH into an isolated network on Linux. Not yet tested: a Mac, a real container, and <code>Ctrl+G</code> over SSH.</dd></dl>
 </section>
 <section class="band" id="terminal"><h2>kitty</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>kitty</code>, and the ComicCode Nerd Font, which is paid.</dd></dl>
