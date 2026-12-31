@@ -45,8 +45,11 @@ fi
 
 if [[ -z "$panel" ]]; then
   # The graphics check fails inside tmux although graphics work (terminal-browser #490).
+  # FRAMES=shared: the browser asks kitty whether it takes frames through shared
+  # memory, but tmux sends the answer to the focused pane, which is not this one.
+  # Unanswered, it pushes raw pixels through tmux (MB/s), which flickers.
   panel="$(tmux split-window -h -d -P -F '#{pane_id}' -t "$pane" \
-    -e PIXEL_SKIP_GRAPHICS_CHECK=1 -e DO_NOT_TRACK=1 \
+    -e PIXEL_SKIP_GRAPHICS_CHECK=1 -e TERMINAL_BROWSER_FRAMES=shared -e DO_NOT_TRACK=1 \
     "$HOME/.local/bin/terminal-browser" open "$page")"
   tmux set-option -p -t "$panel" @browser_panel 1
 else
