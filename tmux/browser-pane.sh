@@ -1,28 +1,39 @@
 #!/usr/bin/env bash
 # Show a page in terminal-browser, in a tmux pane on the right.
 #
-#   browser-pane.sh [file|url]      from a shell, nvim or Claude
+#   browser-pane.sh [file|url]      from a shell, nvim or Claude; the start page if empty
 #   browser-pane.sh --toggle PANE   tmux binding: open, hide or show the panel
 #
 # Hiding zooms the pane beside it, so the browser keeps running.
 # See docs/terminal-browser.html.
 set -euo pipefail
 
-index="$HOME/.config/docs/index.html"
+# 3D scenes and a search box. Made by build-web.sh in the same project.
+start="$HOME/source/ascii-dashboard/web/index.html"
 toggle=""
 pane=""
 if [[ "${1:-}" == --toggle ]]; then
   toggle=1
   pane="$2"
-  page="$index"
+  page="$start"
 else
-  page="${1:-$index}"
+  page="${1:-$start}"
 fi
 [[ -e "$page" ]] && page="$(realpath "$page")"
+
+need_start_page() {
+  [[ "$page" == "$start" && ! -e "${start%/*}/dist/bevy-wasm.js" ]] || return 0
+  message="No start page yet: run ~/source/ascii-dashboard/build-web.sh"
+  [[ -z "$toggle" ]] || { tmux display-message -t "$pane" "$message"; exit 0; }
+  echo "browser-pane: $message" >&2
+  exit 1
+}
 
 # No browser on this machine, as in a container reached over SSH: use the one at
 # the other end of the tunnel. See browser-remote.py.
 if [[ ! -x "$HOME/.local/bin/terminal-browser" ]]; then
+  need_start_page
+  [[ -z "$toggle" ]] || exec >/dev/null
   exec python3 "$(dirname "$(realpath "$0")")/browser-remote.py" open "$page"
 fi
 
@@ -49,6 +60,7 @@ if [[ -n "$panel" && -n "$toggle" ]]; then
   exit 0
 fi
 
+need_start_page
 if [[ -z "$panel" ]]; then
   # The graphics check fails inside tmux although graphics work (terminal-browser #490).
   # FRAMES=shared: the browser asks kitty whether it takes frames through shared
@@ -72,4 +84,5 @@ else
     browser new-tab "$page" >/dev/null
   fi
 fi
-echo "opened $page"
+# tmux shows what a key binding prints as a full page over the current pane.
+[[ -n "$toggle" ]] || echo "opened $page"
