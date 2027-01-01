@@ -20,6 +20,46 @@ local function win_valid()
   return state.win ~= nil and vim.api.nvim_win_is_valid(state.win)
 end
 
+-- Claude sometimes loses track of its position by one row and draws the input
+-- line over the top border of its box (anthropics/claude-code#36016). A healthy
+-- border is one long run of dashes, so a few dashes followed by text above the
+-- prompt means the screen is damaged.
+local function is_damaged()
+  local last = vim.api.nvim_buf_line_count(state.buf)
+  local lines = vim.api.nvim_buf_get_lines(state.buf, math.max(0, last - 40), last, false)
+  for i = #lines, 2, -1 do
+    if vim.startswith(lines[i], "❯") then
+      local dashes, rest = 0, lines[i - 1]
+      while vim.startswith(rest, "─") do
+        dashes, rest = dashes + 1, rest:sub(#"─" + 1)
+      end
+      return dashes > 0 and dashes < 10 and rest:find("%S") ~= nil
+    end
+  end
+  return false
+end
+
+-- Claude redraws everything only when its size changes and stays changed for a
+-- moment, so take one row away and give it back. At most once every 2 seconds.
+local function repair_if_damaged()
+  if state.repairing or not win_valid() or not is_damaged() then
+    return
+  end
+  state.repairing = true
+  local win = state.win
+  local height = vim.api.nvim_win_get_height(win)
+  vim.api.nvim_win_set_height(win, height - 1)
+  vim.defer_fn(function()
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_set_height(win, height)
+    end
+  end, 300)
+  vim.defer_fn(function()
+    state.repairing = false
+    M.repairs = (M.repairs or 0) + 1
+  end, 2000)
+end
+
 function M.setup(_) end
 
 function M.is_available()
@@ -95,6 +135,7 @@ function M.open(cmd_string, env_table, _)
           vim.schedule_wrap(function()
             if win_valid() then
               vim.cmd("redraw")
+              repair_if_damaged()
             end
           end)
         )
