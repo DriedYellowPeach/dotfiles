@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Set up one part</title><link rel="stylesheet" href="style.css"></head><body>
 <header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Set up one part</h1><p>Each recipe works alone, so take only what you want. Every one starts from a copy of this repo in <code>~/dotfiles</code>, not from replacing <code>~/.config</code>.</p>
-<nav class="scroll"><p class="jump"><a href="#start">First, for any part</a> <a href="#neovim">Neovim</a> <a href="#browser">Browser panel and Claude</a> <a href="#remote">Remote over SSH</a> <a href="#two-machines">Mac and remote together</a> <a href="#terminal">kitty</a> <a href="#shell">tmux and zsh</a> <a href="#desktop">Hyprland desktop</a> <a href="#login">Login screen</a> <a href="#sensors">Fans and brightness</a></p></nav></header>
+<nav class="scroll"><p class="jump"><a href="#start">First, for any part</a> <a href="#neovim">Neovim</a> <a href="#browser">Browser panel and Claude</a> <a href="#remote">Remote over SSH</a> <a href="#two-machines">Mac and remote together</a> <a href="#terminal">kitty</a> <a href="#shell">tmux and zsh</a> <a href="#desktop">Hyprland desktop</a> <a href="#login">Login screen</a> <a href="#sensors">Fans and brightness</a> <a href="#scenes">3D start pages</a></p></nav></header>
 <section class="band" id="start"><h2>First, for any part</h2>
 <pre id="start-cmd"><code>git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles</code></pre>
 <div class="scroll"><table id="rule"><thead><tr><th>Agents: follow these</th><th>Why</th></tr></thead><tbody>
@@ -29,7 +29,7 @@ terminal-browser config set telemetry.usage off
 terminal-browser config set telemetry.crashReports off</code></pre>
 <pre id="browser-files"><code>mkdir -p ~/.config/tmux ~/.claude
 cp ~/dotfiles/tmux/browser-pane.sh ~/.config/tmux/
-cp -r ~/dotfiles/docs ~/.config/docs       # the page the key opens
+cp -r ~/dotfiles/docs ~/.config/docs
 cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></pre>
 <p>Add these lines to the tmux config, then reload it:</p>
 <pre id="browser-tmux"><code>set -g allow-passthrough on
@@ -108,6 +108,7 @@ listen_on unix:/tmp/kitty</code></pre>
 <div class="scroll"><table id="both-table"><thead><tr><th></th><th>Mac</th><th>Remote</th></tr></thead><tbody>
 <tr id="both-shell"><td><a href="#shell">tmux and zsh</a></td><td>Yes, without <code>.zprofile</code>: it starts tmux in every new kitty tab</td><td>Yes</td></tr>
 <tr id="both-neovim"><td><a href="#neovim">Neovim</a></td><td>Yes</td><td>Yes. System packages are often too old for LazyVim</td></tr>
+<tr id="both-scenes"><td><a href="#scenes">3D start pages</a></td><td>Yes</td><td>Optional. Without a graphics card Neovim may show the text art instead; the browser page is drawn by the Mac</td></tr>
 <tr id="both-claude"><td>Claude Code and its rules</td><td>Yes</td><td>Yes</td></tr>
 <tr id="both-browser"><td>terminal-browser</td><td>Yes: <a href="#browser">Browser panel and Claude</a></td><td><b>No.</b> Only the scripts: <a href="#remote-end-container">End 1</a></td></tr>
 <tr id="both-ssh"><td>Connecting</td><td><code>browser-ssh.sh</code> and the kitty lines: <a href="#remote-end-mac">End 2</a></td><td>An SSH server you log in to directly</td></tr>
@@ -168,5 +169,22 @@ sudo usermod -aG i2c "$USER"
 echo nct6775 | sudo tee /etc/modules-load.d/nct6775.conf
 sudo systemctl enable --now coolercontrold</code></pre>
 <dl class="recipe"><dt>Adjust</dt><dd>Use <code>ddcutil detect</code> for your monitor names.</dd><dt>Check</dt><dd>After a restart, <code>ddcutil getvcp 10</code> prints a brightness and <code>sensors</code> lists fans. More: <a href="hardware.html">Hardware</a>.</dd></dl>
+</section>
+<section class="band" id="scenes"><h2>3D start pages</h2>
+<p>The moving scenes on the Neovim start page and behind <kbd>Ctrl+B</kbd> <kbd>b</kbd>. They come from a second repo, <code>ascii-dashboard</code>, which is private: git asks you to sign in to GitHub.</p>
+<dl class="recipe"><dt>Needs</dt><dd>Rust through <a href="https://rustup.rs">rustup</a>, and Binaryen, which has <code>wasm-opt</code>. The <a href="#neovim">Neovim</a> part for the start page, the <a href="#browser">browser panel</a> for the key. Building takes several GB of disk space; <code>cargo clean</code> in the folder frees it afterwards, and both start pages keep working.</dd></dl>
+<pre id="scenes-cmd"><code># Mac; on Arch: sudo pacman -S --needed binaryen
+brew install binaryen
+
+git clone https://github.com/DriedYellowPeach/ascii-dashboard.git ~/source/ascii-dashboard
+cd ~/source/ascii-dashboard
+
+# for Neovim: puts the program in ~/.cargo/bin
+cargo install --locked --path .
+
+# for the browser: makes web/dist
+rustup target add wasm32-unknown-unknown
+./build-web.sh</code></pre>
+<dl class="recipe"><dt>Adjust</dt><dd>Keep the folder <code>~/source/ascii-dashboard</code>: <code>browser-pane.sh</code> looks for the page there. <code>~/.cargo/bin</code> must be in <code>PATH</code>, or Neovim does not find the program.</dd><dt>Update</dt><dd><code>git pull</code>, then run <code>cargo install</code> and <code>build-web.sh</code> again.</dd><dt>Check</dt><dd><code>ascii-dashboard donut</code> shows a turning donut; <code>q</code> quits. Neovim starts with a scene, and <kbd>s</kbd> shows the next one. Then press <kbd>Ctrl+B</kbd> <kbd>b</kbd>. Tested on Linux only so far.</dd><dt>If not</dt><dd>Neovim shows the text art when the program is missing, cannot start, or the window is smaller than 68 x 38 characters.</dd></dl>
 </section>
 </body></html>

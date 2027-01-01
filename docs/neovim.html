@@ -36,7 +36,7 @@
 <p>A small plugin of our own, <code>nvim/start-page/</code>, shows one piece of art above the menu. Choose it with <code>mode</code> in <code>nvim/lua/plugins/dashboard.lua</code>, or with a command, which remembers your choice:</p>
 <div class="scroll"><table id="start-page-modes"><thead><tr><th>Command</th><th>You get</th></tr></thead><tbody>
 <tr id="start-page-static"><td><code>:StartPage static</code></td><td>The text art: a random name on top and the car below</td></tr>
-<tr id="start-page-dynamic"><td><code>:StartPage dynamic</code></td><td>A moving 3D scene, drawn with characters by a small Bevy program, <code>ascii-dashboard</code>. Press <kbd>s</kbd> for the next one and <kbd>S</kbd> for the previous: rocket, Saturn, DNA, donut, knot, US flag</td></tr>
+<tr id="start-page-dynamic"><td><code>:StartPage dynamic</code></td><td>A moving 3D scene, drawn with characters by a small Bevy program, <code>ascii-dashboard</code> (<a href="setup.html#scenes">set it up</a>). Press <kbd>s</kbd> for the next one and <kbd>S</kbd> for the previous: rocket, Saturn, DNA, donut, knot, US flag</td></tr>
 <tr id="start-page-reset"><td><code>:StartPage reset</code></td><td>Whatever <code>mode</code> says</td></tr>
 <tr id="start-page-open"><td><code>:StartPage</code></td><td>Opens the page</td></tr></tbody></table></div>
 <p style="margin-top:16px">Without that program, or in a window smaller than 68 by 38 characters, you get the text art, so this config also works on a machine without a graphics card. The scene pauses while another window has the focus, and stops when you open a file or quit. The program is a separate project and not in this repo.</p></section>
