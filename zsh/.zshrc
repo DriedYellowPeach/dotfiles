@@ -112,5 +112,5 @@ source $ZSH_CONF/aliases.zsh
 source $ZSH_CONF/tmux-label.zsh
 
 
-eval "$(starship init zsh)"
-eval "$(zoxide init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"

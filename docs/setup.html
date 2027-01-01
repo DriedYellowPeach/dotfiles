@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Set up one part</title><link rel="stylesheet" href="style.css"></head><body>
 <header class="band deep"><p><a href="index.html">All entries</a></p><h1 id="title">Set up one part</h1><p>Each recipe works alone, so take only what you want. Every one starts from a copy of this repo in <code>~/dotfiles</code>, not from replacing <code>~/.config</code>.</p>
-<nav class="scroll"><p class="jump"><a href="#start">First, for any part</a> <a href="#neovim">Neovim</a> <a href="#browser">Browser panel and Claude</a> <a href="#remote">Remote over SSH</a> <a href="#terminal">kitty</a> <a href="#shell">tmux and zsh</a> <a href="#desktop">Hyprland desktop</a> <a href="#login">Login screen</a> <a href="#sensors">Fans and brightness</a></p></nav></header>
+<nav class="scroll"><p class="jump"><a href="#start">First, for any part</a> <a href="#neovim">Neovim</a> <a href="#browser">Browser panel and Claude</a> <a href="#remote">Remote over SSH</a> <a href="#two-machines">Mac and remote together</a> <a href="#terminal">kitty</a> <a href="#shell">tmux and zsh</a> <a href="#desktop">Hyprland desktop</a> <a href="#login">Login screen</a> <a href="#sensors">Fans and brightness</a></p></nav></header>
 <section class="band" id="start"><h2>First, for any part</h2>
 <pre id="start-cmd"><code>git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles</code></pre>
 <div class="scroll"><table id="rule"><thead><tr><th>Agents: follow these</th><th>Why</th></tr></thead><tbody>
@@ -103,13 +103,25 @@ listen_on unix:/tmp/kitty</code></pre>
 <dt>WebGPU</dt><dd>Works in terminal-browser and uses the graphics card of the computer with the browser. The page must be <code>https</code> or <code>localhost</code>; pages Claude opens are.</dd>
 <dt>Tested</dt><dd>The kitty split, control, files, a real <kbd>Ctrl+G</kbd> pick and recordings, over real SSH into an isolated network on Linux. Not yet tested: a Mac, a real container, and installing Claude Code there.</dd></dl>
 </section>
-<section class="band" id="terminal"><h2>kitty</h2>
+<section class="band" id="two-machines"><h2>Mac and remote together</h2>
+<p>The full terminal setup on both, with Claude mostly used on the remote. Follow the other recipes, with these differences.</p>
+<div class="scroll"><table id="both-table"><thead><tr><th></th><th>Mac</th><th>Remote</th></tr></thead><tbody>
+<tr id="both-shell"><td><a href="#shell">tmux and zsh</a></td><td>Yes, without <code>.zprofile</code>: it starts tmux in every new kitty tab</td><td>Yes</td></tr>
+<tr id="both-neovim"><td><a href="#neovim">Neovim</a></td><td>Yes</td><td>Yes. System packages are often too old for LazyVim</td></tr>
+<tr id="both-claude"><td>Claude Code and its rules</td><td>Yes</td><td>Yes</td></tr>
+<tr id="both-browser"><td>terminal-browser</td><td>Yes: <a href="#browser">Browser panel and Claude</a></td><td><b>No.</b> Only the scripts: <a href="#remote-end-container">End 1</a></td></tr>
+<tr id="both-ssh"><td>Connecting</td><td><code>browser-ssh.sh</code> and the kitty lines: <a href="#remote-end-mac">End 2</a></td><td>An SSH server you log in to directly</td></tr>
+<tr id="both-font"><td>Nerd Font</td><td>Yes, in kitty</td><td>Not needed</td></tr>
+</tbody></table></div>
+<p id="both-tabs" style="margin-top:16px">On the Mac, use tmux for local work. For the remote, open a kitty tab <b>without</b> tmux and run <code>browser-ssh.sh</code> there: tmux runs on the remote, and tmux inside tmux would take the same keys.</p>
+</section>
+<section class="band deep" id="terminal"><h2>kitty</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>kitty</code>, and the ComicCode Nerd Font, which is paid.</dd></dl>
 <pre id="terminal-cmd"><code>mkdir -p ~/.config/kitty
 cp ~/dotfiles/kitty/kitty.conf ~/.config/kitty/</code></pre>
 <dl class="recipe"><dt>Adjust</dt><dd>Without that font, change <code>font_family</code>, and remove the <code>modify_font</code> lines made for it. The <code>__NV_DISABLE_EXPLICIT_SYNC</code> line only matters with NVIDIA.</dd><dt>Check</dt><dd><code>Ctrl+,</code> and <code>Ctrl+.</code> move by word. More: <a href="terminal.html">Terminal and shell</a>.</dd></dl>
 </section>
-<section class="band deep" id="shell"><h2>tmux and zsh</h2>
+<section class="band" id="shell"><h2>tmux and zsh</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>tmux</code> <code>zsh</code> <code>starship</code> <code>bat</code> <code>eza</code> <code>zoxide</code></dd></dl>
 <pre id="shell-cmd"><code>git clone https://github.com/ohmyzsh/ohmyzsh ~/.oh-my-zsh
 P=~/.oh-my-zsh/custom/plugins
@@ -124,7 +136,7 @@ ln -s .config/tmux.conf ~/.tmux.conf</code></pre>
 <p>To also start named tmux sessions at login, run <code>ln -s .config/zsh/.zprofile ~/.zprofile</code> and change the names in that file.</p>
 <dl class="recipe"><dt>Adjust</dt><dd>The <code>b</code> key in <code>tmux.conf</code> needs the browser panel recipe; remove it otherwise. <code>aliases.zsh</code> has Arch shortcuts.</dd><dt>Check</dt><dd>A new shell shows the starship prompt and grey suggestions.</dd></dl>
 </section>
-<section class="band" id="desktop"><h2>Hyprland desktop</h2>
+<section class="band deep" id="desktop"><h2>Hyprland desktop</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>hyprland</code> 0.55 or newer, <code>uwsm</code> <code>waybar</code> <code>rofi</code> <code>hyprlock</code> <code>hypridle</code> <code>hyprpolkitagent</code> <code>hyprshot</code> <code>wl-clipboard</code> <code>cliphist</code> <code>playerctl</code> <code>jq</code> <code>ddcutil</code> <code>imagemagick</code>, and <code>awww</code> from the AUR.</dd></dl>
 <pre id="desktop-cmd"><code>cp -r ~/dotfiles/hypr ~/dotfiles/waybar ~/dotfiles/rofi ~/.config/
 ~/.config/hypr/scripts/preflight.sh      # cursor theme
@@ -132,7 +144,7 @@ mkdir -p ~/Pictures/wallpapers           # add some pictures</code></pre>
 <p>To take only the bar or the menus, copy <code>waybar/</code> or <code>rofi/</code> alone. Their workspace and shortcut parts still expect Hyprland.</p>
 <dl class="recipe"><dt>Adjust</dt><dd>Change these before the first start: screens in <code>hypr/conf/monitors.lua</code> and <code>waybar/config</code> (names from <code>hyprctl monitors all</code>); <code>/home/neil</code> in <code>hypr/</code>; brightness commands in <code>hypridle.conf</code>. Without NVIDIA, remove its lines from <code>environments.lua</code>. Without OpenRGB, remove <code>conf.rgb</code> from <code>hyprland.lua</code> and <code>openrgb</code> from <code>hypridle.conf</code>.</dd><dt>Check</dt><dd>Choose the uwsm session at login. <code>Super+Space</code> opens the launcher. More: <a href="desktop.html">Desktop</a>.</dd></dl>
 </section>
-<section class="band deep" id="login"><h2>Login screen</h2>
+<section class="band" id="login"><h2>Login screen</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>sddm</code> <code>qt6-svg</code> <code>qt6-virtualkeyboard</code> <code>qt6-multimedia</code></dd></dl>
 <pre id="login-cmd"><code>sudo cp -r ~/dotfiles/sddm /usr/share/sddm/themes/neil_sddm_theme
 sudo mkdir -p /etc/sddm.conf.d
@@ -146,7 +158,7 @@ EOF
 sudo systemctl enable sddm</code></pre>
 <dl class="recipe"><dt>Adjust</dt><dd>Full paths in <code>sddm/configs/fav.conf</code> point to <code>/home/neil</code>.</dd><dt>Check</dt><dd>Try it first without logging out: <code>sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/neil_sddm_theme</code>.</dd></dl>
 </section>
-<section class="band" id="sensors"><h2>Fans and brightness</h2>
+<section class="band deep" id="sensors"><h2>Fans and brightness</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>ddcutil</code> for brightness; <code>coolercontrol</code> (AUR) and <code>lm_sensors</code> for fans.</dd></dl>
 <pre id="sensors-cmd"><code># brightness over the monitor cable
 printf 'i2c-dev\n' | sudo tee /etc/modules-load.d/i2c.conf
