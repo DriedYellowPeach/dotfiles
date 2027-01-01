@@ -1,0 +1,29 @@
+/* Catppuccin Mocha, like waybar. Loaded on top of /etc/xdg/swaync/style.css. */
+:root {
+  --cc-bg: rgba(30, 30, 46, 0.92);
+  --noti-border-color: rgba(255, 255, 255, 0.2);
+  --noti-bg: 30, 30, 46;
+  --noti-bg-alpha: 0.92;
+  --noti-bg-darker: #181825;
+  --noti-bg-hover: #313244;
+  --noti-bg-focus: rgba(69, 71, 90, 0.6);
+  --noti-close-bg: #45475a;
+  --noti-close-bg-hover: #f38ba8;
+  --text-color: #cdd6f4;
+  --text-color-disabled: #a6adc8;
+  --bg-selected: #89b4fa;
+  --border-radius: 8px;
+  --notification-icon-size: 48px;
+}
+
+* {
+  font-family: "Monaspace Krypton NF", "JetBrainsMono Nerd Font";
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: #f38ba8;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content {
+  padding: 10px 14px;
+}

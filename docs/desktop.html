@@ -25,7 +25,10 @@
 <tr id="dkey-ws"><td><code>Super+1</code>&ndash;<code>0</code>, with <code>Shift</code></td><td>Go to a workspace, or send the window there</td></tr>
 <tr id="dkey-win"><td><code>Super+Q</code> <code>Super+F</code> <code>Super+V</code></td><td>Close, maximise, float</td></tr>
 <tr id="dkey-scratch"><td><code>Super+S</code></td><td>Hidden scratch workspace</td></tr>
-<tr id="dkey-shot"><td><code>Print</code>, <code>Super+Print</code></td><td>Copy the screen, or an area</td></tr>
+<tr id="dkey-shot"><td><code>Print</code> then <code>1</code> or <code>2</code></td><td>Copy the screen, or an area</td></tr>
+<tr id="dkey-record"><td><code>Print</code> then <code>3</code> or <code>4</code></td><td>Record the screen, or an area. <code>Print</code> stops, <code>Shift+Print</code> stops and throws it away</td></tr>
+<tr id="dkey-send"><td><code>Super+Shift+P</code></td><td>Send what you copied to the phone</td></tr>
+<tr id="dkey-notify"><td><code>Super+N</code></td><td>Notification panel</td></tr>
 <tr id="dkey-lock"><td><code>Super+Ctrl+L</code></td><td>Lock</td></tr>
 <tr id="dkey-bar"><td><code>Super+B</code></td><td>Hide or show the bar</td></tr>
 </tbody></table></div>
@@ -36,6 +39,12 @@
 </section>
 <section class="band deep" id="bar"><h2>Waybar</h2>
 <p><code>waybar/config</code> holds the modules and <code>waybar/style.css</code> the look. CPU and graphics readings come from <code>waybar/scripts/</code>. Apply style changes with <code>pkill -SIGUSR2 waybar</code>. Needed tools: <a href="https://github.com/DriedYellowPeach/dotfiles/blob/main/waybar/REQUIRED_TOOLS.md">REQUIRED_TOOLS.md</a>.</p>
+</section>
+<section class="band" id="record"><h2>Recording, sending and notifications</h2>
+<p><code>hypr/scripts/record.sh</code> records with <code>gpu-screen-recorder</code>, with the computer's sound but not the microphone. For an area, drag a box or click a window. A red dot in the bar shows the time; click it to stop. The video is copied as a file: paste it into a folder or a chat, or send it. The original waits in <code>/tmp/recordings</code>, in memory, until a restart or for about a day.</p>
+<p>In kitty, <kbd>Ctrl+Shift+V</kbd> pastes the path of a copied video, file or picture. A picture is saved to <code>/tmp</code> first (<code>kitty/paste.py</code>). <code>icat</code> and a path shows a picture in the terminal.</p>
+<p><code>hypr/scripts/send.sh</code> sends files or the clipboard with <code>localsend-cli</code>. Link it to <code>~/.local/bin/send</code> to use it in a terminal. Device names go in <code>~/.config/send-devices</code>, one <code>nickname = LocalSend name</code> per line, the default first. Git ignores that file and the key in <code>localsend-cli/</code>.</p>
+<p><code>swaync/</code> sets up the notifications. Click the bell for the panel, right-click it for do not disturb. After editing <code>config.json</code>, run <code>systemctl --user restart swaync</code>.</p>
 </section>
 <section class="band" id="menus"><h2>Rofi menus</h2>
 <p>Each menu has a layout in <code>rofi/</code>, a theme in <code>rofi/themes/</code> and a start script in <code>rofi/interface/</code>: apps, windows, clipboard, wallpaper and power.</p>

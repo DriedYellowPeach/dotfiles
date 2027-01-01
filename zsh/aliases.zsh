@@ -30,3 +30,6 @@ fi
 # Have my open back (macOS has its own)
 [[ $OSTYPE == linux* ]] && alias open='xdg-open'
 true
+
+# Show a picture in kitty, also inside tmux
+(( $+commands[kitten] )) && alias icat='kitten icat'

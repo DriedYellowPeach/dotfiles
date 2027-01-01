@@ -21,9 +21,34 @@ hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 -- Layout
 hl.bind("ALT + space", hl.dsp.layout("togglesplit"))
 
--- Screenshots (hyprshot)
-hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output --clipboard-only"))
-hl.bind(mod .. " + Print", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
+-- Capture: Print, then a number (Print may stay held). Any other key cancels.
+-- While recording, Print stops and copies the video; Shift+Print throws it away.
+local record = "~/.config/hypr/scripts/record.sh "
+local screenshot = "~/.config/hypr/scripts/screenshot.sh "
+local recording = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/screen-record/pid"
+hl.bind("Print", function()
+	local file = io.open(recording)
+	if file then
+		file:close()
+		hl.dispatch(hl.dsp.exec_cmd(record .. "stop"))
+	else
+		hl.dispatch(hl.dsp.submap("capture"))
+	end
+end)
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd(record .. "discard"))
+hl.define_submap("capture", "reset", function()
+	hl.bind("1", hl.dsp.exec_cmd(screenshot .. "screen"))
+	hl.bind("2", hl.dsp.exec_cmd(screenshot .. "area"))
+	hl.bind("3", hl.dsp.exec_cmd(record .. "screen"))
+	hl.bind("4", hl.dsp.exec_cmd(record .. "area"))
+	hl.bind("catchall", hl.dsp.submap("reset"))
+end)
+
+-- Notification panel (swaync)
+hl.bind(mod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
+
+-- Send what was copied last to the phone (LocalSend)
+hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/send.sh"))
 
 -- Focus movement
 hl.bind(mod .. " + left", hl.dsp.focus({ direction = "left" }))

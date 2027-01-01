@@ -121,7 +121,7 @@ echo "include mac-kitty.conf" &gt;&gt; ~/.config/kitty/kitty.conf    # once</cod
 <section class="band deep" id="terminal"><h2>kitty</h2>
 <dl class="recipe"><dt>Needs</dt><dd><code>kitty</code>, and the ComicCode Nerd Font, which is paid.</dd></dl>
 <pre id="terminal-cmd"><code>mkdir -p ~/.config/kitty
-cp ~/dotfiles/kitty/kitty.conf ~/.config/kitty/</code></pre>
+cp ~/dotfiles/kitty/kitty.conf ~/dotfiles/kitty/paste-actions.py ~/dotfiles/kitty/paste.py ~/.config/kitty/</code></pre>
 <dl class="recipe"><dt>Adjust</dt><dd>Without that font, change <code>font_family</code>, and remove the <code>modify_font</code> lines made for it. The <code>__NV_DISABLE_EXPLICIT_SYNC</code> line only matters with NVIDIA.</dd><dt>Check</dt><dd><code>Ctrl+,</code> and <code>Ctrl+.</code> move by word. More: <a href="terminal.html">Terminal and shell</a>.</dd></dl>
 </section>
 <section class="band" id="shell"><h2>tmux and zsh</h2>
@@ -140,8 +140,8 @@ ln -s .config/tmux.conf ~/.tmux.conf</code></pre>
 <dl class="recipe"><dt>Adjust</dt><dd>The <code>b</code> key in <code>tmux.conf</code> needs the browser panel recipe; remove it otherwise. <code>aliases.zsh</code> has Arch shortcuts.</dd><dt>Check</dt><dd>A new shell shows the starship prompt and grey suggestions.</dd></dl>
 </section>
 <section class="band deep" id="desktop"><h2>Hyprland desktop</h2>
-<dl class="recipe"><dt>Needs</dt><dd><code>hyprland</code> 0.55 or newer, <code>uwsm</code> <code>waybar</code> <code>rofi</code> <code>hyprlock</code> <code>hypridle</code> <code>hyprpolkitagent</code> <code>hyprshot</code> <code>wl-clipboard</code> <code>cliphist</code> <code>playerctl</code> <code>jq</code> <code>ddcutil</code> <code>imagemagick</code>, and <code>awww</code> from the AUR.</dd></dl>
-<pre id="desktop-cmd"><code>cp -r ~/dotfiles/hypr ~/dotfiles/waybar ~/dotfiles/rofi ~/.config/
+<dl class="recipe"><dt>Needs</dt><dd><code>hyprland</code> 0.55 or newer, <code>uwsm</code> <code>waybar</code> <code>rofi</code> <code>hyprlock</code> <code>hypridle</code> <code>hyprpolkitagent</code> <code>grim</code> <code>slurp</code> <code>gpu-screen-recorder</code> <code>swaync</code> <code>wl-clipboard</code> <code>cliphist</code> <code>playerctl</code> <code>jq</code> <code>ddcutil</code> <code>imagemagick</code>, and <code>awww</code> and <code>localsend-cli-bin</code> from the AUR.</dd></dl>
+<pre id="desktop-cmd"><code>cp -r ~/dotfiles/hypr ~/dotfiles/waybar ~/dotfiles/rofi ~/dotfiles/swaync ~/.config/
 ~/.config/hypr/scripts/preflight.sh      # cursor theme
 mkdir -p ~/Pictures/wallpapers           # add some pictures</code></pre>
 <p>To take only the bar or the menus, copy <code>waybar/</code> or <code>rofi/</code> alone. Their workspace and shortcut parts still expect Hyprland.</p>

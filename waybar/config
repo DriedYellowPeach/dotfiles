@@ -16,7 +16,8 @@
         "custom/logo",
         "hyprland/workspaces",
         "pulseaudio",
-        "tray"
+        "tray",
+        "custom/notification"
     ],
 
     "modules-center": [
@@ -24,12 +25,12 @@
     ],
 
     "modules-right": [
+        "custom/record",
         "custom/cpu",
         "custom/gpu",
         "memory",
         "disk",
-        "network",
-        "custom/power"
+        "network"
     ],
 
     // Pacman Style Workspaces
@@ -62,8 +63,9 @@
 
     "custom/logo": {
         "format": "<span face='JetBrainsMono NF'>󰣇</span>",
-        "tooltip": false,
-        "on-click": "pkill rofi || rofi -show drun -modi run,drun,filebrowser,window"
+        "tooltip": true,
+        "tooltip-format": "Power Menu",
+        "on-click": "$HOME/.config/rofi/interface/power_menu_ui.sh"
     },
 
     "clock": {
@@ -139,10 +141,29 @@
         "spacing": 4
     },
 
-    "custom/power": {
-        "format": " <span face='JetBrainsMono NF'>⏻</span> ",
-        "on-click": "$HOME/.config/rofi/interface/power_menu_ui.sh",
-        "tooltip": true,
-        "tooltip-format": "Power Menu"
+    // Only there while recording; hypr/scripts/record.sh sends the signal
+    "custom/record": {
+        "exec": "~/.config/hypr/scripts/record.sh status",
+        "return-type": "json",
+        "format": "{}",
+        "interval": "once",
+        "signal": 8,
+        "on-click": "~/.config/hypr/scripts/record.sh stop"
+    },
+
+    "custom/notification": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "format": "{icon}",
+        "format-icons": {
+            "none": "<span face='JetBrainsMono NF'>󰂚</span>",
+            "notification": "<span face='JetBrainsMono NF'>󱅫</span>",
+            "dnd-none": "<span face='JetBrainsMono NF'>󰂛</span>",
+            "dnd-notification": "<span face='JetBrainsMono NF'>󰂛</span>"
+        },
+        "tooltip": false,
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
     }
 }

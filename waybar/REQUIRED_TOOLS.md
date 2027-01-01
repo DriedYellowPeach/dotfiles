@@ -21,11 +21,11 @@ This document lists the tools needed for full functionality of the waybar config
 
 ### Power Management
 
-- `wlogout` - Logout/power menu (click on power icon)
+- `wlogout` - Logout/power menu (click on logo)
 
 ### Application Launcher
 
-- `rofi` - Application launcher (click on logo)
+- `rofi` - Application launcher (`Super+Space`)
 
 ## Installation (Arch Linux)
 
