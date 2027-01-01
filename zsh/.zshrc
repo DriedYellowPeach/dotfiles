@@ -109,6 +109,7 @@ ZSH_CONF=~/.config/zsh
 source $ZSH_CONF/env.zsh
 source $ZSH_CONF/func.zsh
 source $ZSH_CONF/aliases.zsh
+source $ZSH_CONF/tmux-label.zsh
 
 
 eval "$(starship init zsh)"

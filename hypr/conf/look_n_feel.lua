@@ -4,10 +4,11 @@ hl.config({
 	general = {
 		gaps_in = 5,
 		gaps_out = 10,
-		border_size = 4,
+		border_size = 1,
 		col = {
-			active_border = "rgba(f56a4cee)",
-			inactive_border = "rgba(595959aa)",
+			-- Same thin grey for every window: focus is shown by dimming the others.
+			active_border = "rgba(3b4261ff)",
+			inactive_border = "rgba(3b4261ff)",
 		},
 		resize_on_border = false,
 		allow_tearing = false,
@@ -19,8 +20,10 @@ hl.config({
 		rounding_power = 2,
 		active_opacity = 1.0,
 		inactive_opacity = 1.0,
+		dim_inactive = true,
+		dim_strength = 0.28, -- 0 is off, 1 is black
 		shadow = {
-			enabled = true,
+			enabled = false,
 			range = 7,
 			render_power = 4,
 			color = "rgba(f56a4cee)",
