@@ -21,6 +21,13 @@
 <section class="band deep" id="editor"><h2>Neovim and Claude</h2>
 <article id="fix-scrollback" class="fix"><h3>Cannot scroll up in Claude</h3><dl><dt>You see</dt><dd>In nvim, scrolling stops at the top of the float.</dd><dt>Cause</dt><dd>Claude switched itself to its full-screen display, which keeps no history in the terminal.</dd><dt>Fix</dt><dd>Set <code>"tui": "default"</code>. Setting it yourself also stops the automatic switch.</dd><dt>Where</dt><dd><code>~/.claude/settings.json</code></dd></dl></article>
 <article id="fix-cursor" class="fix"><h3>Claude&rsquo;s cursor is one row off</h3><dl><dt>You see</dt><dd>After a lot of output, or after reopening the float.</dd><dt>Cause</dt><dd>A Claude display bug that upstream closed without a fix.</dd><dt>Fix</dt><dd>A lasting change of window size redraws it. The float also redraws shortly after output stops.</dd><dt>Where</dt><dd><code>nvim/lua/utils/float_term.lua</code></dd></dl></article>
+<article id="fix-mic" class="fix"><h3>Claude&rsquo;s voice mode hears nothing</h3><dl><dt>You see</dt><dd>The mic works in Firefox, but <code>/voice</code> records silence.</dd><dt>Cause</dt><dd>Claude Code records through ALSA, whose default is the first sound card. Here that is a silent Loopback, loaded for DroidCam in <code>/etc/modules-load.d/droidcam.conf</code>. Firefox uses PipeWire, which has the right default.</dd><dt>Fix</dt><dd>Check the mic&rsquo;s mute button and gain knob first. Then send ALSA&rsquo;s default to PipeWire by putting this in <code>~/.asoundrc</code>, and restart Claude Code:
+<pre id="fix-mic-file"><code>pcm.!default {
+    type pipewire
+}
+ctl.!default {
+    type pipewire
+}</code></pre>To talk without holding <kbd>Space</kbd>, run <code>/voice tap</code> once.</dd><dt>Where</dt><dd><code>~/.asoundrc</code>, which is not in this repo</dd></dl></article>
 <article id="fix-formula" class="fix"><h3>Formulas are drawn twice</h3><dl><dt>You see</dt><dd>After closing and reopening a file.</dd><dt>Cause</dt><dd>The old renderer stays behind when a buffer is deleted.</dd><dt>Fix</dt><dd>Remove its autocommands along with the buffer.</dd><dt>Where</dt><dd><code>nvim/lua/config/autocmds.lua</code></dd></dl></article>
 <article id="fix-rust" class="fix"><h3>No Debug button in Rust</h3><dl><dt>You see</dt><dd>Run shows above <code>main</code>, but Debug does not.</dd><dt>Cause</dt><dd>rust-analyzer started before nvim-dap was loaded.</dd><dt>Fix</dt><dd>Load nvim-dap first.</dd><dt>Where</dt><dd><code>nvim/lua/plugins/lang/rust.lua</code></dd></dl></article>
 </section>
