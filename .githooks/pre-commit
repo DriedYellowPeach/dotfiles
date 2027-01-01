@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Stop a commit that adds something that looks like a password, token or key.
+
+Apps keep logins inside ~/.config, and this repo is public. Turn it on once per
+clone:  git config core.hooksPath .githooks
+
+False alarm? Put "secret-ok" in a comment on that line, or skip the check for one
+commit with  git commit --no-verify
+"""
+import re, subprocess, sys
+
+KNOWN = [
+    ("private key", r"BEGIN [A-Z ]*PRIVATE KEY"),
+    ("GitHub token", r"\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_\w{20,}"),
+    ("AI service key", r"\bsk-[A-Za-z0-9_-]{20,}"),
+    ("AWS key", r"\bAKIA[0-9A-Z]{16}\b"),
+    ("Google key", r"\bAIza[\w-]{30,}"),
+    ("Slack token", r"\bxox[abeprs]-[\w-]{10,}"),
+    ("GitLab or npm token", r"\bglpat-[\w-]{15,}|\bnpm_[A-Za-z0-9]{30,}"),
+    ("login token", r"\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]*"),
+    ("password in a URL", r"://[^/\s:@\"'<>$]{1,80}:[^/\s@\"'<>$]{3,80}@"),
+]
+# name = value, where the name sounds secret and the value looks random
+NAMED = re.compile(r"""(?i)(?:token|secret|passw(?:or)?d|passwd|api_?-?key|auth|cookie|session_?id|psk)
+                       [\w-]{0,40}["']?\s*[:=]\s*["']?(?P<value>[^\s"',;]{8,})""", re.X)
+FILES = re.compile(r"(?i)(^|/)(\.env|\.netrc|hosts\.yml|credentials(\.json)?|cookies(\.sqlite)?|id_(rsa|dsa|ecdsa|ed25519)"
+                   r"|[^/]*\.(pem|p12|pfx|kdbx|ovpn))$")
+
+
+def looks_random(value):
+    """Letters and digits mixed, without the characters that code has."""
+    return (re.fullmatch(r"[\w+/=.~-]{16,}", value) and len(re.findall(r"\d", value)) >= 3
+            and re.search(r"[A-Za-z]", value))
+
+
+def find(diff):
+    path, number, found = "", 0, []
+    for line in diff.split("\n"):
+        if line.startswith("+++ "):
+            path = re.sub(r"^b/", "", line[4:].strip('"\t'))
+            if FILES.search(path):
+                found.append((path, 0, "file that usually holds a login"))
+        elif line.startswith("@@"):
+            number = int(re.search(r"\+(\d+)", line)[1]) - 1
+        elif line.startswith("+"):
+            number += 1
+            if "secret-ok" in line or path == ".githooks/pre-commit":
+                continue
+            kind = next((name for name, pattern in KNOWN if re.search(pattern, line)), None)
+            if not kind and any(looks_random(m["value"]) for m in NAMED.finditer(line)):
+                kind = "password, token or key"
+            if kind:
+                found.append((path, number, kind))
+    return found
+
+
+def main():
+    if sys.argv[1:] == ["-"]:  # check a diff from standard input
+        diff = sys.stdin.buffer.read()
+    else:
+        diff = subprocess.run(["git", "-c", "core.quotePath=false", "diff", "--cached", "--no-color", "--no-ext-diff",
+                               "--diff-filter=d", "-U0"], stdout=subprocess.PIPE, check=True).stdout
+    found = find(diff.decode(errors="replace"))
+    if found:
+        print("Commit stopped: this repo is public, and these look like secrets:\n", file=sys.stderr)
+        for path, number, kind in found:
+            print(f"  {path}{f':{number}' if number else ''}  {kind}", file=sys.stderr)
+        print('\nTake them out, or add the file to .gitignore. If it is a false alarm, put "secret-ok"'
+              "\nin a comment on the line, or use: git commit --no-verify", file=sys.stderr)
+        sys.exit(1)
+
+
+main()

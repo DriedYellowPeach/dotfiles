@@ -11,4 +11,4 @@ My Arch Linux and Hyprland setup. This repository is `~/.config` itself.
 - Read `docs/index.html` for the map, then only the page you need.
 - Copy only the part you were asked for. Ask before any `sudo` step, and before replacing files that already exist.
 - After solving a new problem, add it to `docs/fixes.html`: what you see, cause, fix, where.
-- This repository is public. Never commit keys, tokens or private data.
+- This repository is public. Never commit keys, tokens or private data. `.githooks/pre-commit` stops commits that look like they contain some; turn it on once per clone with `git config core.hooksPath .githooks`.
