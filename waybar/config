@@ -54,14 +54,14 @@
             "10": []
         },
         "format-icons": {
-            "active": "󰮯",
-            "empty": "󰊠",
-            "default": "󱎓"
+            "active": "<span face='JetBrainsMono NF'>󰮯</span>",
+            "empty": "<span face='JetBrainsMono NF'>󰊠</span>",
+            "default": "<span face='JetBrainsMono NF'>󱎓</span>"
         }
     },
 
     "custom/logo": {
-        "format": "󰣇",
+        "format": "<span face='JetBrainsMono NF'>󰣇</span>",
         "tooltip": false,
         "on-click": "pkill rofi || rofi -show drun -modi run,drun,filebrowser,window"
     },
@@ -73,7 +73,7 @@
     },
 
     "custom/cpu": {
-        "exec": "~/.config/waybar/scripts/cpu.sh '󰍛=%usage%%|%temp%°C|%freq%GHz'",
+        "exec": "~/.config/waybar/scripts/cpu.sh \"<span face='JetBrainsMono NF'>󰍛</span> %usage%%|%temp%°C|%freq%GHz\"",
         "return-type": "json",
         "format": "{}",
         "interval": 2,
@@ -81,7 +81,7 @@
     },
 
     "custom/gpu": {
-        "exec": "~/.config/waybar/scripts/gpu.sh '󰾲=%usage%%|%temp%°C|%power%W'",
+        "exec": "~/.config/waybar/scripts/gpu.sh \"<span face='JetBrainsMono NF'>󰾲</span> %usage%%|%temp%°C|%power%W\"",
         "return-type": "json",
         "format": "{}",
         "interval": 2
@@ -89,13 +89,13 @@
 
     "memory": {
         "interval": 1,
-        "format": " ={used:0.1f}/{total:0.1f}GiB",
+        "format": "<span face='JetBrainsMono NF'></span> {used:0.1f}/{total:0.1f}GiB",
         "format-alt": "RAM: {used:0.1f}GB / {total:0.1f}GB ({percentage}%)"
     },
 
     "disk": {
         "interval": 30,
-        "format": "󰋊={free}",
+        "format": "<span face='JetBrainsMono NF'>󰋊</span> {free}",
         "path": "/",
         "tooltip": true,
         "tooltip-format": "Free: {free} / {total} ({percentage_free}%)"
@@ -103,9 +103,9 @@
 
     "network": {
         "interval": 2,
-        "format-wifi": "󰖩=󰕒{bandwidthUpBytes:>3}|󰇚{bandwidthDownBytes:>3}",
-        "format-ethernet": " ={bandwidthDownBytes:>3}",
-        "format-disconnected": "󰌙: Disconnected",
+        "format-wifi": "<span face='JetBrainsMono NF'>󰖩</span> <span face='JetBrainsMono NF'>󰕒</span>{bandwidthUpBytes:>3}|<span face='JetBrainsMono NF'>󰇚</span>{bandwidthDownBytes:>3}",
+        "format-ethernet": "<span face='JetBrainsMono NF'></span> <span face='JetBrainsMono NF'>󰕒</span>{bandwidthUpBytes:>3}|<span face='JetBrainsMono NF'>󰇚</span>{bandwidthDownBytes:>3}",
+        "format-disconnected": "<span face='JetBrainsMono NF'>󰌙</span>: Disconnected",
         "tooltip": true,
         "tooltip-format-wifi": "WiFi: {essid} ({signalStrength}%)\nIP: {ipaddr}",
         "tooltip-format-ethernet": "Ethernet: {ifname}\nIP: {ipaddr}\nUpload: {bandwidthUpBytes}\nDownload: {bandwidthDownBytes}",
@@ -115,15 +115,15 @@
     "pulseaudio": {
         "format": "{icon} {volume}%",
         "format-bluetooth": "{icon} {volume}%",
-        "format-muted": "󰖁",
+        "format-muted": "<span face='JetBrainsMono NF'>󰖁</span>",
         "format-icons": {
-            "headphone": "󰋋",
-            "hands-free": "󰋎",
-            "headset": "󰋎",
-            "phone": "󰏲",
-            "portable": "󰦧",
-            "car": "󰄋",
-            "default": ["󰕿", "󰖀", "󰕾"]
+            "headphone": "<span face='JetBrainsMono NF'>󰋋</span>",
+            "hands-free": "<span face='JetBrainsMono NF'>󰋎</span>",
+            "headset": "<span face='JetBrainsMono NF'>󰋎</span>",
+            "phone": "<span face='JetBrainsMono NF'>󰏲</span>",
+            "portable": "<span face='JetBrainsMono NF'>󰦧</span>",
+            "car": "<span face='JetBrainsMono NF'>󰄋</span>",
+            "default": ["<span face='JetBrainsMono NF'>󰕿</span>", "<span face='JetBrainsMono NF'>󰖀</span>", "<span face='JetBrainsMono NF'>󰕾</span>"]
         },
         "scroll-step": 5.0,
         "on-click": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
@@ -140,7 +140,7 @@
     },
 
     "custom/power": {
-        "format": " ⏻ ",
+        "format": " <span face='JetBrainsMono NF'>⏻</span> ",
         "on-click": "$HOME/.config/rofi/interface/power_menu_ui.sh",
         "tooltip": true,
         "tooltip-format": "Power Menu"

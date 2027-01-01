@@ -4,7 +4,7 @@
 
 /* ===== Global Reset ===== */
 * {
-  font-family: "Monaspace Krypton NF";
+  font-family: "Monaspace Krypton NF", "JetBrainsMono Nerd Font";
   min-height: 0;
   min-width: 0;
   margin: 0;
@@ -83,7 +83,7 @@ box.horizontal {
 
 /* ===== Logo ===== */
 #custom-logo {
-  font-size: 35px;
+  font-size: 30px;
   color: #1793d1;
   padding-left: 10px;
   padding-right: 10px;
@@ -102,12 +102,12 @@ box.horizontal {
   padding: 2px 8px;
   margin: 0 2px;
   transition: all 0.3s ease;
-  font-size: 18pt;
+  font-size: 15pt;
 }
 
 #workspaces button.empty {
   color: @overlay0;
-  font-size: 23pt;
+  font-size: 20pt;
 }
 
 #workspaces button:hover {
@@ -132,7 +132,7 @@ box.horizontal {
 /* Active workspace - Yellow */
 #workspaces button.active {
   color: #ffff00;
-  font-size: 25pt;
+  font-size: 22pt;
 }
 
 #workspaces button.urgent {
