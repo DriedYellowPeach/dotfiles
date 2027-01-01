@@ -59,6 +59,10 @@ mkdir -p ~/.config/tmux ~/.claude
 cp ~/dotfiles/tmux/browser-pane.sh ~/dotfiles/tmux/browser-remote.py ~/.config/tmux/
 [ -e ~/.config/docs ] || cp -r ~/dotfiles/docs ~/.config/docs
 
+# Ctrl+B z for the split on the Mac: add the line once, after the tmux part is set up
+cp ~/dotfiles/mac-remote/remote-tmux.conf ~/.config/tmux/
+echo "source-file ~/.config/tmux/remote-tmux.conf" &gt;&gt; ~/.tmux.conf
+
 # Claude Code, if it is missing
 curl -fsSL https://claude.ai/install.sh | bash
 
@@ -72,20 +76,12 @@ cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></p
 <dl class="recipe"><dt>Needs</dt><dd>kitty, and terminal-browser with telemetry off, installed as in <a href="#browser-install">Browser panel and Claude</a>. No tmux on this side, or pages flicker.</dd></dl>
 <pre id="remote-local-install"><code>git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles
 mkdir -p ~/.config/tmux
-cp ~/dotfiles/tmux/browser-ssh.sh ~/.config/tmux/</code></pre>
-<p>Add these lines to <code>~/.config/kitty/kitty.conf</code> on this computer only, then quit and reopen kitty:</p>
-<pre id="remote-kitty"><code># side-by-side splits, plus "stack", which shows one split full size
-enabled_layouts splits,stack
-
-# open the browser on the right
-map ctrl+shift+o launch --location=vsplit zsh -lic "~/.local/bin/terminal-browser open about:blank"
-
-# hide or show the browser
-map ctrl+shift+b toggle_layout stack
-
-# let Ctrl+G send picks to the other split
-allow_remote_control socket-only
-listen_on unix:/tmp/kitty</code></pre>
+cp ~/dotfiles/tmux/browser-ssh.sh ~/.config/tmux/
+mkdir -p ~/.config/kitty</code></pre>
+<p>Then add the splits and keys to kitty, on this computer only:</p>
+<pre id="remote-kitty"><code>cp ~/dotfiles/mac-remote/mac-kitty.conf ~/dotfiles/mac-remote/tmux-zoom.py ~/.config/kitty/
+echo "include mac-kitty.conf" &gt;&gt; ~/.config/kitty/kitty.conf    # once</code></pre>
+<p id="remote-zoom">Then quit kitty and open it again. Now <kbd>Ctrl+B</kbd> <kbd>z</kbd> in the remote tmux shows that split full size, and again brings the browser back. If the remote tmux has several panes, it zooms the pane as usual. All files for this setup are in <code>mac-remote/</code>; the normal configs know nothing about it.</p>
 <h3 id="remote-use">Each time</h3>
 <div class="scroll"><table id="remote-steps"><tbody>
 <tr id="step-open"><td>1</td><td>In kitty, press <kbd>Ctrl+Shift+O</kbd> to open the browser on the right</td></tr>
