@@ -28,7 +28,9 @@ bash /tmp/tb.sh
 terminal-browser config set telemetry.usage off
 terminal-browser config set telemetry.crashReports off</code></pre>
 <pre id="browser-files"><code>mkdir -p ~/.config/tmux ~/.claude
-cp ~/dotfiles/tmux/browser-pane.sh ~/.config/tmux/
+cp ~/dotfiles/tmux/browser-pane.sh ~/dotfiles/tmux/browser-draw.sh ~/.config/tmux/
+cp -r ~/dotfiles/browser-annotate ~/.config/                     # Ctrl+D: draw on any page
+terminal-browser extensions load ~/.config/browser-annotate
 cp -r ~/dotfiles/docs ~/.config/docs
 cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></pre>
 <p>Add these lines to the tmux config, then reload it:</p>
@@ -56,7 +58,7 @@ bind-key b run-shell -b "~/.config/tmux/browser-pane.sh --toggle '#{pane_id}'"</
 <pre id="remote-container-cmd"><code># this repo, and the two scripts
 git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles
 mkdir -p ~/.config/tmux ~/.claude
-cp ~/dotfiles/tmux/browser-pane.sh ~/dotfiles/tmux/browser-remote.py ~/.config/tmux/
+cp ~/dotfiles/tmux/browser-pane.sh ~/dotfiles/tmux/browser-remote.py ~/dotfiles/tmux/browser-draw.sh ~/.config/tmux/
 [ -e ~/.config/docs ] || cp -r ~/dotfiles/docs ~/.config/docs
 
 # Ctrl+B z for the split on the Mac: add the line once, after the tmux part is set up
@@ -77,7 +79,11 @@ cat ~/dotfiles/docs/claude-panel-rules.md &gt;&gt; ~/.claude/CLAUDE.md</code></p
 <pre id="remote-local-install"><code>git clone https://github.com/DriedYellowPeach/dotfiles.git ~/dotfiles
 mkdir -p ~/.config/tmux
 cp ~/dotfiles/tmux/browser-ssh.sh ~/.config/tmux/
-mkdir -p ~/.config/kitty</code></pre>
+mkdir -p ~/.config/kitty
+
+# Ctrl+D in the browser: draw on any page
+cp -r ~/dotfiles/browser-annotate ~/.config/
+terminal-browser extensions load ~/.config/browser-annotate</code></pre>
 <p>Then add the splits and keys to kitty, on this computer only:</p>
 <pre id="remote-kitty"><code>cp ~/dotfiles/mac-remote/mac-kitty.conf ~/dotfiles/mac-remote/tmux-zoom.py ~/.config/kitty/
 echo "include mac-kitty.conf" &gt;&gt; ~/.config/kitty/kitty.conf    # once</code></pre>
